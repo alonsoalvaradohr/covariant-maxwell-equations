@@ -1,0 +1,233 @@
+% =============================================================================
+% TATTO-06 — CAPÍTULO 2 (BODY): EQUIVALENCIA 2 <-> 4 Y ESTRUCTURA DE CALIBRE
+% =============================================================================
+\chapter[Equivalencia con las Cuatro Leyes Clásicas]{Equivalencia Exacta con las Cuatro Leyes Clásicas y Consecuencias Estructurales}
+\label{ch:equivalence_gauge}
+
+\section{Reducción del Sector Inhomogéneo y del Sector Homogéneo}
+Demostramos ahora paso a paso que las dos ecuaciones tensoriales covariantes de Maxwell contienen exactamente la misma información dinámica y geométrica que las cuatro ecuaciones vectoriales tridimensionales de Heaviside--Maxwell en el vacío \cite{jackson1999,griffiths2013}.
+
+\begin{theorem}[Equivalencia de la ecuación inhomogénea: Gauss eléctrica y Ampère--Maxwell]
+\label{thm:inhomogeneous_equiv}
+Bajo la Convención~\ref{conv:canonical_si} y el Lema~\ref{lem:algebraic_properties}, la ecuación tensorial inhomogénea
+\begin{equation}
+    \MaxwellInhom
+    \label{eq:maxwell_inhom_thm}
+\end{equation}
+equivale biunívocamente al par de ecuaciones vectoriales clásicas con fuentes:
+\begin{equation}
+    \nabla\cdot\vE = \frac{\rho}{\epszero} \quad (\beta = 0),
+    \qquad\qquad
+    \nabla\times\vB - \muzero\epszero\,\partial_t\vE = \muzero\vJ \quad (\beta = i \in \{1,2,3\}).
+    \label{eq:gauss_ampere}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Expandimos la suma sobre $\alpha \in \{0,1,2,3\}$ para cada valor del índice libre contravariante $\beta$ empleando la matriz $F^{\alpha\beta}$ de \eqref{eq:F_matrices}:
+
+\textbf{Caso $\beta = 0$:} Como $F^{00} = 0$ por antisimetría,
+\[
+    \partial_\alpha F^{\alpha 0}
+    = \partial_1 F^{10} + \partial_2 F^{20} + \partial_3 F^{30}
+    = \partial_x\!\left(\frac{E_x}{c}\right) + \partial_y\!\left(\frac{E_y}{c}\right) + \partial_z\!\left(\frac{E_z}{c}\right)
+    = \frac{1}{c}\,\nabla\cdot\vE.
+\]
+Igualando al miembro derecho $\muzero J^0 = \muzero c \rho$ y aplicando $\muzero c^2 = \epszero^{-1}$ resulta
+\[
+    \frac{1}{c}\,\nabla\cdot\vE = \muzero c \rho
+    \iff \nabla\cdot\vE = \muzero c^2 \rho = \frac{\rho}{\epszero}.
+\]
+
+\textbf{Caso $\beta = 1$:} Como $F^{11} = 0$,
+\begin{align*}
+    \partial_\alpha F^{\alpha 1}
+    &= \partial_0 F^{01} + \partial_2 F^{21} + \partial_3 F^{31}
+     = \frac{1}{c}\partial_t\!\left(-\frac{E_x}{c}\right) + \partial_y(B_z) + \partial_z(-B_y) \\
+    &= (\partial_y B_z - \partial_z B_y) - \frac{1}{c^2}\partial_t E_x
+     = (\nabla\times\vB)_x - \muzero\epszero\,\partial_t E_x = \muzero J_x.
+\end{align*}
+
+\textbf{Caso $\beta = 2$:} De forma análoga, con $F^{22}=0$,
+\begin{align*}
+    \partial_\alpha F^{\alpha 2}
+    &= \partial_0 F^{02} + \partial_1 F^{12} + \partial_3 F^{32}
+     = \frac{1}{c}\partial_t\!\left(-\frac{E_y}{c}\right) + \partial_x(-B_z) + \partial_z(B_x) \\
+    &= (\partial_z B_x - \partial_x B_z) - \frac{1}{c^2}\partial_t E_y
+     = (\nabla\times\vB)_y - \muzero\epszero\,\partial_t E_y = \muzero J_y.
+\end{align*}
+
+\textbf{Caso $\beta = 3$:} Con $F^{33}=0$,
+\begin{align*}
+    \partial_\alpha F^{\alpha 3}
+    &= \partial_0 F^{03} + \partial_1 F^{13} + \partial_2 F^{23}
+     = \frac{1}{c}\partial_t\!\left(-\frac{E_z}{c}\right) + \partial_x(B_y) + \partial_y(-B_x) \\
+    &= (\partial_x B_y - \partial_y B_x) - \frac{1}{c^2}\partial_t E_z
+     = (\nabla\times\vB)_z - \muzero\epszero\,\partial_t E_z = \muzero J_z.
+\end{align*}
+En notación indicial compacta, puesto que $F^{ji} = -F^{ij} = +\varepsilon_{ijk}B_k$, las tres componentes espaciales se condensan en
+\[
+    \partial_0 F^{0i} + \partial_j F^{ji}
+    = -\frac{1}{c^2}\partial_t E_i + \varepsilon_{ijk}\partial_j B_k
+    = (\nabla\times\vB - \muzero\epszero\,\partial_t\vE)_i = \muzero J^i.
+\]
+Como todos los pasos son equivalencias lógicas ($\iff$) con factores no nulos ($c, \muzero > 0$), queda demostrada la biyección exacta.
+\end{proof}
+
+\begin{theorem}[Equivalencia de la identidad de Bianchi: Gauss magnética y Faraday--Lenz]
+\label{thm:homogeneous_equiv}
+La ecuación tensorial homogénea (identidad de Bianchi electromagnética)
+\begin{equation}
+    \partial_\alpha\!\left(\frac{1}{2}\epsilon^{\alpha\beta\gamma\delta}F_{\gamma\delta}\right)
+    = \MaxwellHom
+    \label{eq:maxwell_hom_thm}
+\end{equation}
+equivale tanto a la identidad cíclica totalmente antisimétrica
+\begin{equation}
+    \partial_\lambda F_{\mu\nu} + \partial_\mu F_{\nu\lambda} + \partial_\nu F_{\lambda\mu} = 0
+    \qquad (\forall\,\lambda,\mu,\nu \in \{0,1,2,3\})
+    \label{eq:bianchi_cyclic}
+\end{equation}
+como al par de leyes vectoriales homogéneas de Maxwell:
+\begin{equation}
+    \nabla\cdot\vB = 0 \quad (\beta = 0),
+    \qquad\qquad
+    \nabla\times\vE + \partial_t\vB = \vzero \quad (\beta = i \in \{1,2,3\}).
+    \label{eq:gaussb_faraday}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+\textbf{Equivalencia \eqref{eq:maxwell_hom_thm} $\Leftrightarrow$ \eqref{eq:bianchi_cyclic}:} Por ser $\epsilon^{\alpha\beta\gamma\delta}$ constante en Minkowski cartesiano y totalmente antisimétrico en $(\alpha,\gamma,\delta)$,
+\[
+    \partial_\alpha \tilde{F}^{\alpha\beta}
+    = \frac{1}{2}\epsilon^{\alpha\beta\gamma\delta}\,\partial_\alpha F_{\gamma\delta}
+    = \frac{1}{6}\epsilon^{\alpha\beta\gamma\delta}
+      \left(\partial_\alpha F_{\gamma\delta} + \partial_\gamma F_{\delta\alpha} + \partial_\delta F_{\alpha\gamma}\right),
+\]
+dado que las tres permutaciones cíclicas de $(\alpha,\gamma,\delta)$ son pares y preservan el signo de $\epsilon^{\alpha\beta\gamma\delta}$. Como para cada índice fijo $\beta$ la expresión entre paréntesis es totalmente antisimétrica en las tres letras restantes, la suma contiene $3! = 6$ copias idénticas de la única tripleta no trivial complementaria a $\beta$; así, $\partial_\alpha\tilde{F}^{\alpha\beta} = 0$ para todo $\beta$ si y solo si \eqref{eq:bianchi_cyclic} se anula en las $\binom{4}{3} = 4$ tripletas distintas.
+
+\textbf{Expansión por componentes $\beta = 0,1,2,3$:} Utilizamos la matriz $\tilde{F}^{\alpha\beta}$ demostrada en \eqref{eq:Fdual_matrix}:
+
+\textbf{Caso $\beta = 0$:} Como $\tilde{F}^{00} = 0$,
+\[
+    \partial_\alpha \tilde{F}^{\alpha 0}
+    = \partial_1 \tilde{F}^{10} + \partial_2 \tilde{F}^{20} + \partial_3 \tilde{F}^{30}
+    = \partial_x B_x + \partial_y B_y + \partial_z B_z = \nabla\cdot\vB = 0.
+\]
+
+\textbf{Caso $\beta = 1$:}
+\begin{align*}
+    \partial_\alpha \tilde{F}^{\alpha 1}
+    &= \partial_0 \tilde{F}^{01} + \partial_2 \tilde{F}^{21} + \partial_3 \tilde{F}^{31}
+     = \frac{1}{c}\partial_t(-B_x) + \partial_y\!\left(-\frac{E_z}{c}\right) + \partial_z\!\left(+\frac{E_y}{c}\right) \\
+    &= -\frac{1}{c}\left(\partial_y E_z - \partial_z E_y + \partial_t B_x\right)
+     = -\frac{1}{c}\left(\nabla\times\vE + \partial_t\vB\right)_x = 0.
+\end{align*}
+
+\textbf{Caso $\beta = 2$:}
+\begin{align*}
+    \partial_\alpha \tilde{F}^{\alpha 2}
+    &= \partial_0 \tilde{F}^{02} + \partial_1 \tilde{F}^{12} + \partial_3 \tilde{F}^{32}
+     = \frac{1}{c}\partial_t(-B_y) + \partial_x\!\left(+\frac{E_z}{c}\right) + \partial_z\!\left(-\frac{E_x}{c}\right) \\
+    &= -\frac{1}{c}\left(\partial_z E_x - \partial_x E_z + \partial_t B_y\right)
+     = -\frac{1}{c}\left(\nabla\times\vE + \partial_t\vB\right)_y = 0.
+\end{align*}
+
+\textbf{Caso $\beta = 3$:}
+\begin{align*}
+    \partial_\alpha \tilde{F}^{\alpha 3}
+    &= \partial_0 \tilde{F}^{03} + \partial_1 \tilde{F}^{13} + \partial_2 \tilde{F}^{23}
+     = \frac{1}{c}\partial_t(-B_z) + \partial_x\!\left(-\frac{E_y}{c}\right) + \partial_y\!\left(+\frac{E_x}{c}\right) \\
+    &= -\frac{1}{c}\left(\partial_x E_y - \partial_y E_x + \partial_t B_z\right)
+     = -\frac{1}{c}\left(\nabla\times\vE + \partial_t\vB\right)_z = 0.
+\end{align*}
+Multiplicando por $-c \neq 0$ se obtiene exactamente $\nabla\times\vE + \partial_t\vB = \vzero$. Nótese también que la sustitución de dualidad $(\vE/c,\vB)\mapsto(\vB,-\vE/c)$ transforma el sistema homogéneo \eqref{eq:maxwell_hom_thm} en el sistema inhomogéneo \eqref{eq:maxwell_inhom_thm} en vacío ($\Jup = 0$).
+\end{proof}
+
+\section{Conservación de la Carga, Potenciales e Invariancia de Calibre}
+\begin{corollary}[Ecuación de continuidad de la carga eléctrica]
+\label{cor:charge_conservation}
+Si $F^{\alpha\beta} \in C^2(\Minkowski)$ satisface $\MaxwellInhom$, entonces la cuadricorriente es necesariamente solenoidal en el espacio-tiempo:
+\begin{equation}
+    \partial_\beta J^\beta = 0
+    \qquad\Longleftrightarrow\qquad
+    \partial_t \rho + \nabla\cdot\vJ = 0.
+    \label{eq:continuity}
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Aplicando $\partial_\beta$ a ambos miembros de \eqref{eq:maxwell_inhom_thm} y empleando la regularidad $C^2$ (teorema de Schwarz: $\partial_\beta\partial_\alpha = \partial_\alpha\partial_\beta$) junto con la antisimetría $F^{\alpha\beta} = -F^{\beta\alpha}$ (Lema~\ref{lem:algebraic_properties}):
+\[
+    \muzero\,\partial_\beta J^\beta
+    = \partial_\beta\partial_\alpha F^{\alpha\beta}
+    = \partial_\alpha\partial_\beta F^{\beta\alpha}
+    = -\partial_\alpha\partial_\beta F^{\alpha\beta}
+    = -\partial_\beta\partial_\alpha F^{\alpha\beta},
+\]
+donde en el segundo paso se intercambiaron las variables mudas $\alpha\leftrightarrow\beta$. Por consiguiente $2\muzero\,\partial_\beta J^\beta = 0$, luego $\partial_\beta J^\beta = 0$. En componentes,
+\[
+    \partial_0 J^0 + \partial_i J^i = \frac{1}{c}\partial_t(c\rho) + \nabla\cdot\vJ = \partial_t\rho + \nabla\cdot\vJ = 0.
+\]
+Así, la conservación de carga no es un postulado independiente sino una condición de compatibilidad algebraico-diferencial de \eqref{eq:maxwell_inhom_thm}.
+\end{proof}
+
+\begin{theorem}[Lema de Poincaré, invariancia de calibre $U(1)$ y ecuación de onda en calibre de Lorenz]
+\label{thm:poincare_gauge_wave}
+Sea $\Omega \subseteq \Minkowski$ un abierto estrellado (por ejemplo $\Omega = \Minkowski$) y $F_{\mu\nu} \in C^2(\Omega)$ antisimétrico. Entonces:
+\begin{enumerate}
+    \item \textbf{Existencia local del cuadripotencial:} $F$ satisface $\partial_\alpha\tilde{F}^{\alpha\beta}=0$ si y solo si existe un covector $A_\mu \in C^2(\Omega)$ tal que $F_{\mu\nu} = \partial_\mu A_\nu - \partial_\nu A_\mu$.
+    \item \textbf{Invariancia de calibre:} Para cualquier función escalar $\chi \in C^3(\Omega)$, la transformación $A_\mu \mapsto A'_\mu = A_\mu + \partial_\mu\chi$ deja invariante el tensor de campo ($F'_{\mu\nu} = F_{\mu\nu}$).
+    \item \textbf{Reducción al calibre de Lorenz y ecuación de onda covariante:} Si adicionalmente $A_\mu \in C^3(\Minkowski)$ y $\partial_\alpha A^\alpha$ posee soporte espacial compacto (o decaimiento espacial rápido con derivadas acotadas que garantice la convergencia del potencial retardado hasta orden $3$), o bien localmente sobre todo subdominio acotado globalmente hiperbólico $\Omega'\Subset\Omega$ (mediante un problema de Cauchy local en $\mathbb{R}^{1,3}$ con datos iniciales suaves o una función de corte $\zeta\in C_c^\infty(\Omega)$ tal que $\zeta\equiv 1$ en $\Omega'$), existe una función escalar $\chi \in C^3$ tal que el potencial transformado satisface la condición de Lorenz $\partial_\alpha A'^\alpha = 0$; en dicho calibre, \eqref{eq:maxwell_inhom_thm} se reduce exactamente a
+    \begin{equation}
+        \dAlembert A^\beta = \muzero J^\beta
+        \quad\Longleftrightarrow\quad
+        \begin{cases}
+            \left(\frac{1}{c^2}\partial_t^2 - \nabla^2\right)\phi = \dfrac{\rho}{\epszero},\\[4pt]
+            \left(\frac{1}{c^2}\partial_t^2 - \nabla^2\right)\vA = \muzero\vJ.
+        \end{cases}
+        \label{eq:lorenz_wave}
+    \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{(1)} (\textit{Suficiencia}) Si $F_{\mu\nu} = \partial_\mu A_\nu - \partial_\nu A_\mu$ con $A_\mu \in C^2$, al sustituir en \eqref{eq:bianchi_cyclic} los seis términos se cancelan por pares gracias a la conmutatividad de derivadas parciales:
+\[
+    (\partial_\lambda\partial_\mu A_\nu - \partial_\lambda\partial_\nu A_\mu)
+    + (\partial_\mu\partial_\nu A_\lambda - \partial_\mu\partial_\lambda A_\nu)
+    + (\partial_\nu\partial_\lambda A_\mu - \partial_\nu\partial_\mu A_\lambda) = 0.
+\]
+(\textit{Necesidad}) En lenguaje de 2-formas ($F = \frac{1}{2}F_{\mu\nu}\extd x^\mu\wedge\extd x^\nu$), el Teorema~\ref{thm:homogeneous_equiv} equivale a $\extd F = 0$ ($F$ es cerrada). Sobre un abierto estrellado respecto de un punto $x_0$ (sin pérdida de generalidad $x_0 = 0$), el operador de homotopía radial de Poincaré permite construir explícitamente
+\[
+    A_\nu(x) \equiv \int_0^1 s\, x^\mu F_{\mu\nu}(sx)\dd s.
+\]
+Derivando respecto de $x^\alpha$ y aplicando el teorema fundamental del cálculo junto con la identidad \eqref{eq:bianchi_cyclic} ($\partial_\alpha F_{\mu\nu} - \partial_\nu F_{\mu\alpha} = -\partial_\mu F_{\nu\alpha} = \partial_\mu F_{\alpha\nu}$):
+\begin{align*}
+    \partial_\alpha A_\nu - \partial_\nu A_\alpha
+    &= \int_0^1 s\bigl[\delta^\mu_\alpha F_{\mu\nu}(sx) - \delta^\mu_\nu F_{\mu\alpha}(sx)
+       + s x^\mu(\partial_\alpha F_{\mu\nu} - \partial_\nu F_{\mu\alpha})(sx)\bigr]\dd s \\
+    &= \int_0^1 \bigl[2s F_{\alpha\nu}(sx) + s^2 x^\mu \partial_\mu F_{\alpha\nu}(sx)\bigr]\dd s
+     = \int_0^1 \frac{\mathrm{d}}{\mathrm{d}s}\bigl[s^2 F_{\alpha\nu}(sx)\bigr]\dd s
+     = F_{\alpha\nu}(x),
+\end{align*}
+donde se usó $F_{\nu\alpha} = -F_{\alpha\nu}$ y que $s^2 F_{\alpha\nu}(sx)\big|_{s=0} = 0$.
+
+\textbf{(2)} Bajo $A'_\mu = A_\mu + \partial_\mu\chi$ con $\chi \in C^3$,
+\[
+    F'_{\mu\nu} = \partial_\mu(A_\nu + \partial_\nu\chi) - \partial_\nu(A_\mu + \partial_\mu\chi)
+               = F_{\mu\nu} + (\partial_\mu\partial_\nu\chi - \partial_\nu\partial_\mu\chi) = F_{\mu\nu}.
+\]
+
+\textbf{(3)} Bajo la transformación de calibre, $\partial_\alpha A'^\alpha = \partial_\alpha A^\alpha + \dAlembert\chi$. Por tanto, basta resolver la ecuación escalar inhomogénea de onda $\dAlembert\chi = -\partial_\alpha A^\alpha$ con $\chi \in C^3$. En $\mathbb{R}^{1,3}$, bajo las hipótesis de regularidad $A_\mu \in C^3(\Minkowski)$ y soporte espacial compacto (o decaimiento rápido $|\partial_\alpha A^\alpha(t,\vx)| = O(\|\vx\|^{-2-\epsilon})$ junto con sus derivadas hasta orden $2$), el potencial retardado
+\[
+    \chi(t,\vx) = -\frac{1}{4\pi}\int_{\mathbb{R}^3} \frac{(\partial_\alpha A^\alpha)(t - \|\vx - \vx'\|/c,\,\vx')}{\|\vx - \vx'\|}\,\extd^3 x'
+\]
+define una solución global $\chi \in C^3(\Minkowski)$ (puesto que en signatura $(+,-,-,-)$ se cumple $\dAlembert\bigl[f(t-r/c)/(4\pi r)\bigr] = +f(t,\vx)$). Si $\partial_\alpha A^\alpha$ no decae en el infinito espacial, la existencia de $\chi \in C^3(\Omega')$ se asegura de manera análoga resolviendo $\dAlembert\chi = -\zeta\,\partial_\alpha A^\alpha$ con una función de corte $\zeta\in C_c^\infty(\Omega)$ igual a $1$ en un subdominio acotado $\Omega'\Subset\Omega$, o planteando el problema de Cauchy local con datos suaves sobre una hipersuperficie espacial $\Sigma_{t_0}$. Sustituyendo $F^{\alpha\beta} = \partial^\alpha A^\beta - \partial^\beta A^\alpha$ en \eqref{eq:maxwell_inhom_thm}:
+\[
+    \muzero J^\beta = \partial_\alpha(\partial^\alpha A^\beta - \partial^\beta A^\alpha)
+                    = \dAlembert A^\beta - \partial^\beta(\partial_\alpha A^\alpha).
+\]
+Imponiendo $\partial_\alpha A^\alpha = 0$ resulta $\dAlembert A^\beta = \muzero J^\beta$. Para $\beta=0$, $\dAlembert(\phi/c) = \muzero c\rho \Rightarrow \dAlembert\phi = \rho/\epszero$; para $\beta=i$, $\dAlembert\vA = \muzero\vJ$. Adicionalmente, la consistencia con $\partial_\beta J^\beta = 0$ queda preservada automáticamente porque $\dAlembert(\partial_\beta A^\beta) = \muzero\partial_\beta J^\beta = 0$.
+\end{proof}

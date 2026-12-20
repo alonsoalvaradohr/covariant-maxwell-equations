@@ -1,0 +1,417 @@
+% =============================================================================
+% TATTO-06 — FIGURA MAESTRA VECTORIAL UNIVERSAL (STANDALONE)
+% Ecuaciones Covariantes de Maxwell en Espacio-Tiempo de Minkowski
+% Compilacion: lualatex -output-directory=figures/tikz figures/tikz/master_covariant_maxwell.tex
+% Estandar: 100% monocromatico editorial, 4 capas PGF, 100% simbolico/agnostico
+% =============================================================================
+\documentclass[border=10pt,tikz]{standalone}
+
+% --- Preambulo Modular del Proyecto ---
+\input{../../preamble/packages.tex}
+\input{../../preamble/tikz_styles.tex}
+\input{../../preamble/macros.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+    % =========================================================================
+    % CAPA 1: CHASSIS — Marco Editorial de la Lamina (28.0 x 18.6 cm)
+    % =========================================================================
+    \begin{pgfonlayer}{chassis}
+        \path[use as bounding box] (0, 0) rectangle (28.0, 18.6);
+        \draw[sheet_frame] (0.18, 0.18) rectangle (27.82, 18.42);
+        \draw[sheet_inner_rule] (0.30, 0.30) rectangle (27.70, 18.30);
+
+        % Encabezado principal
+        \fill[FillEmphasis] (0.38, 16.58) rectangle (27.62, 18.22);
+        \draw[RuleStrong, line width=0.9pt] (0.38, 16.58) -- (27.62, 16.58);
+
+        % Separador entre seccion central y franja analitica inferior
+        \draw[RuleLight, line width=0.6pt] (0.45, 5.28) -- (27.55, 5.28);
+    \end{pgfonlayer}
+
+    % =========================================================================
+    % CAPA 2: BACKGROUND — Zonas Funcionales y Cono de Luz / Foliacion
+    % =========================================================================
+    \begin{pgfonlayer}{background}
+        % Tres columnas principales (Banda 2)
+        \draw[zone_box] (0.45, 5.52) rectangle (8.75, 16.18);
+        \draw[zone_box_solid] (9.10, 5.52) rectangle (18.90, 16.18);
+        \draw[zone_box] (19.25, 5.52) rectangle (27.55, 16.18);
+
+        % Tres paneles analiticos inferiores (Banda 3, base en y=0.62 para dejar carril al pie)
+        \draw[matrix_panel] (0.45, 0.62) rectangle (9.25, 4.98);
+        \draw[matrix_panel] (9.55, 0.62) rectangle (18.45, 4.98);
+        \draw[matrix_panel] (18.75, 0.62) rectangle (27.55, 4.98);
+
+        % Recuadros internos para las dos vistas MTW (2-forma F y dual *F)
+        \draw[draw=RuleLight, fill=white, rounded corners=2pt, line width=0.55pt]
+            (9.35, 5.75) rectangle (13.35, 8.22);
+        \draw[draw=RuleLight, fill=white, rounded corners=2pt, line width=0.55pt]
+            (14.65, 5.75) rectangle (18.65, 8.22);
+
+        % Relleno sutil del Cono de Luz de Minkowski (centro O = (13.95, 11.75))
+        % Cono pasado
+        \fill[FillCone, opacity=0.55]
+            (13.95, 11.75) -- (11.80, 9.35) arc[start angle=180, end angle=360, x radius=2.15, y radius=0.46] -- cycle;
+        \fill[FillPanel]
+            (13.95, 9.35) ellipse [x radius=2.15, y radius=0.46];
+
+        % Cono futuro
+        \fill[FillCone, opacity=0.50]
+            (13.95, 11.75) -- (11.65, 14.30) arc[start angle=180, end angle=360, x radius=2.30, y radius=0.50] -- cycle;
+        \fill[black!14, opacity=0.65]
+            (13.95, 14.30) ellipse [x radius=2.30, y radius=0.50];
+
+        % Hipersuperficie espacial de foliacion Sigma_t (x^0 = cte)
+        \fill[FillSlice, opacity=0.82]
+            (9.75, 12.15) -- (16.55, 12.15) -- (18.25, 13.38) -- (11.45, 13.38) -- cycle;
+        \draw[draw=RuleStrong, line width=0.7pt]
+            (9.75, 12.15) -- (16.55, 12.15) -- (18.25, 13.38) -- (11.45, 13.38) -- cycle;
+        % Reticula espacial sutil sobre Sigma_t
+        \draw[draw=RuleLight, very thin] (11.45, 12.15) -- (13.15, 13.38);
+        \draw[draw=RuleLight, very thin] (13.15, 12.15) -- (14.85, 13.38);
+        \draw[draw=RuleLight, very thin] (14.85, 12.15) -- (16.55, 13.38);
+        \draw[draw=RuleLight, very thin] (10.60, 12.76) -- (17.40, 12.76);
+    \end{pgfonlayer}
+
+    % =========================================================================
+    % CAPA 3: MAIN — Ecuaciones, Geometria de Minkowski, 2-Formas y Matrices
+    % =========================================================================
+
+    % --- ENCABEZADO ---
+    \node[font={\sffamily\bfseries\Large}, text=InkPrimary] at (14.0, 17.68)
+        {ECUACIONES COVARIANTES DE MAXWELL --- REDUCCI\'ON TENSORIAL Y GEOMETR\'IA UNIFICADA};
+    \node[font={\sffamily\footnotesize}, text=InkSecondary] at (14.0, 17.00)
+        {Minkowski $\Minkowski=(\mathbb{R}^{1,3},\eta)$ \;\textbar\;
+         $\etam = \diag(+1,-1,-1,-1)$ \;\textbar\;
+         $\epsilon^{0123}=+1,\ \epsilon_{0123}=-1$ \;\textbar\;
+         SI: $\epszero\muzero = c^{-2}$ \;\textbar\;
+         \'Indice corregido: $\Jup$ contravariante (no $\Jlow$)};
+
+    % --- ETIQUETAS DE ZONA ---
+    \node[zone_label] at (4.60, 16.18) {I. SECTOR INHOMOG\'ENEO (FUENTES Y CONSERVACI\'ON)};
+    \node[zone_label] at (14.00, 16.18) {II. ESPACIO-TIEMPO DE MINKOWSKI, 2-FORMA $F$ Y DUAL $\tilde{F}$};
+    \node[zone_label] at (23.40, 16.18) {III. SECTOR HOMOG\'ENEO (BIANCHI / TOPOLOG\'IA)};
+
+    % =========================================================================
+    % COLUMNA I (IZQUIERDA): SECTOR INHOMOGENEO
+    % =========================================================================
+    \node[eq_master_box, minimum width=7.50cm, minimum height=1.52cm] (M_inhom) at (4.60, 14.92)
+        {\large $\displaystyle \partial_\alpha F^{\alpha\beta} = \mu_0 J^\beta$\\[3pt]
+         {\sffamily\tiny\color{InkSecondary}
+          \'indice libre $\beta$ superior (contravariante) $\;\cdot\;$ 4 ecuaciones escalares}};
+
+    \node[eq_law_box, minimum width=7.30cm, minimum height=1.35cm] (L_gaussE) at (4.60, 12.42)
+        {\textbf{\sffamily\scriptsize Ley de Gauss El\'ectrica}\\[2pt]
+         $\displaystyle \nabla\cdot\vE = \frac{\rho}{\epszero}$\\[1.5pt]
+         {\sffamily\tiny\color{InkSecondary}
+          $\partial_i F^{i0} = \frac{1}{c}\nabla\cdot\vE = \mu_0 c\rho$}};
+
+    \node[eq_law_box, minimum width=7.30cm, minimum height=1.55cm] (L_ampere) at (4.60, 10.30)
+        {\textbf{\sffamily\scriptsize Ley de Amp\`ere--Maxwell}\\[2pt]
+         $\displaystyle \nabla\times\vB - \mu_0\epszero\partial_t\vE = \mu_0\vJ$\\[1.5pt]
+         {\sffamily\tiny\color{InkSecondary}
+          $\partial_0 F^{0i} + \partial_j F^{ji} = \mu_0 J^i$ \;\;($i=1,2,3$)}};
+
+    \node[eq_cor_box, minimum width=7.30cm, minimum height=1.30cm] (C_charge) at (4.60, 8.22)
+        {\textbf{\sffamily\scriptsize Conservaci\'on de la Carga}\\[1.5pt]
+         $\displaystyle \partial_\beta J^\beta = \frac{1}{\mu_0}\partial_\beta\partial_\alpha F^{\alpha\beta} = 0$\\[1.5pt]
+         {\sffamily\tiny\color{InkSecondary}
+          $\partial_t\rho + \nabla\cdot\vJ = 0$ \;\;(simetr\'ia $\times$ antisimetr\'ia)}};
+
+    \node[eq_cor_box, minimum width=7.30cm, minimum height=1.18cm] (C_wave) at (4.60, 6.45)
+        {\textbf{\sffamily\scriptsize Ecuaci\'on de Onda (Calibre de Lorenz $\partial_\alpha A^\alpha = 0$)}\\[1.5pt]
+         $\displaystyle \dAlembert A^\beta = \mu_0 J^\beta \qquad \Bigl(\dAlembert = \tfrac{1}{c^2}\partial_t^2 - \nabla^2\Bigr)$};
+
+    % Rutas ortogonales Manhattan en Columna I
+    \draw[flow_arrow_strong] (M_inhom.south) -- (4.60, 13.78) -- (0.72, 13.78) -- (0.72, 12.42) -- (L_gaussE.west);
+    \draw[flow_arrow_strong] (0.72, 12.42) -- (0.72, 10.30) -- (L_ampere.west);
+    \draw[flow_arrow_dashed] (L_ampere.south) -- (C_charge.north);
+    \draw[flow_arrow_dashed] (C_charge.south) -- (C_wave.north);
+
+    % =========================================================================
+    % COLUMNA II (CENTRO): CONO DE LUZ DE MINKOWSKI + TRIADA + PANAL MTW
+    % =========================================================================
+    % Ejes de Minkowski (pendiente de x^2 alineada exactamente con la profundidad de Sigma_t: 1.23/1.70)
+    \draw[axis_minkowski] (13.95, 8.58) -- (13.95, 15.62) node[above=1pt, font={\scriptsize}] {$x^0 = ct$};
+    \draw[axis_minkowski] (10.30, 10.90) -- (18.30, 10.90) node[right=0pt, font={\scriptsize}] {$x^1$};
+    \draw[axis_minkowski] (12.76, 10.04) -- (15.40, 11.95);
+    \node[font={\scriptsize}, fill=white, inner sep=0.9pt, anchor=west] at (15.46, 11.94) {$x^2$};
+
+    % Aristas y elipses del Cono de Luz
+    \draw[lightcone_edge] (13.95, 11.75) -- (11.65, 14.30);
+    \draw[lightcone_edge] (13.95, 11.75) -- (16.25, 14.30);
+    \draw[lightcone_edge] (13.95, 14.30) ellipse [x radius=2.30, y radius=0.50];
+
+    \draw[lightcone_edge] (13.95, 11.75) -- (11.80, 9.35);
+    \draw[lightcone_edge] (13.95, 11.75) -- (16.10, 9.35);
+    \draw[lightcone_edge] (11.80, 9.35) arc[start angle=180, end angle=360, x radius=2.15, y radius=0.46];
+    \draw[lightcone_hidden] (11.80, 9.35) arc[start angle=180, end angle=0, x radius=2.15, y radius=0.46];
+
+    % Etiquetas del cono y metrica nula (despejada de la elipse futura)
+    \node[note_tiny, fill=white, inner sep=1pt] at (11.15, 14.55) {Cono futuro};
+    \node[note_tiny, fill=white, inner sep=1pt] at (11.15, 9.15) {Cono pasado};
+    \node[font={\sffamily\tiny}, fill=white, inner xsep=2pt, inner ysep=0.8pt]
+        at (17.30, 14.84) {$c^2 t^2 - \|\vx\|^2 = 0$};
+
+    % Interseccion del cono futuro con Sigma_t (elipse punteada)
+    \draw[lightcone_hidden] (13.95, 12.76) ellipse [x radius=0.92, y radius=0.20];
+
+    % Linea de mundo timelike de la cuadrifuente J^beta (flecha tangente sobre la misma Bezier)
+    \draw[worldline_style,
+          postaction={decorate,
+              decoration={markings,
+                  mark=at position 0.80 with {\arrow{Latex[length=2.7mm,width=1.8mm]}}
+              }
+          }]
+        (13.28, 9.08) .. controls (13.68, 10.25) and (13.80, 11.00) .. (13.95, 11.75)
+                      .. controls (14.18, 12.88) and (14.32, 13.70) .. (14.62, 14.70);
+    \node[font={\scriptsize}, fill=white, draw=RuleLight, line width=0.3pt, rounded corners=1pt,
+          inner xsep=1.8pt, inner ysep=0.9pt, anchor=west]
+        at (14.66, 13.76) {$J^\beta = (c\rho,\vJ)$};
+    \node[font={\sffamily\tiny}, text=InkSecondary, fill=white, inner xsep=1.5pt, inner ysep=0.6pt, anchor=east]
+        at (12.60, 9.76) {L\'inea de mundo};
+    \draw[draw=RuleMedium, line width=0.4pt] (12.62, 9.76) -- (13.45, 9.62);
+
+    % Evento P en el vertice del cono
+    \fill[InkPrimary] (13.95, 11.75) circle (1.9pt);
+    \node[font={\sffamily\tiny\bfseries}, fill=white, inner sep=1pt, anchor=north west]
+        at (14.08, 11.68) {$P$};
+
+    % Etiqueta de foliacion Sigma_t (totalmente interior al paralelogramo)
+    \node[font={\sffamily\tiny\bfseries}, text=InkPrimary, fill=FillSlice, inner xsep=1.5pt, inner ysep=0.5pt, anchor=west]
+        at (10.62, 12.42) {$\Sigma_t$ ($x^0=\mathrm{cte}$)};
+
+    % Triada electromagnetica dextrogira E x B || k (proyeccion 3D local en Sigma_t)
+    % Angulos proyectados: <(E,k)=106.8 deg, <(E,B)=127.2 deg, <(B,k)=126.0 deg (todos >105 deg)
+    \coordinate (T0) at (17.10, 12.82);
+    \coordinate (vE_tip) at (0.00, 0.92);
+    \coordinate (vB_tip) at (-0.58, -0.44);
+    \coordinate (vk_tip) at (0.86, -0.26);
+    \fill[InkPrimary] (T0) circle (1.3pt);
+    \draw[vec_E] (T0) -- ++(vE_tip) node[above=0.5pt, font={\scriptsize\bfseries}] {$\vE$};
+    \draw[vec_B] (T0) -- ++(vB_tip) node[left=0.5pt, font={\scriptsize\bfseries}] {$\vB$};
+    \draw[vec_k] (T0) -- ++(vk_tip) node[right=0.5pt, font={\scriptsize\bfseries}] {$\vk$};
+    % Marcadores de ortogonalidad proyectados (E perp k, E perp B y B perp k)
+    \draw[line width=0.42pt, draw=InkSecondary]
+        ($(T0)+0.24*(vE_tip)$) -- ++(0.24*0.86, -0.24*0.26) -- ($(T0)+0.24*(vk_tip)$);
+    \draw[line width=0.42pt, draw=InkSecondary]
+        ($(T0)+0.24*(vE_tip)$) -- ++(-0.24*0.58, -0.24*0.44) -- ($(T0)+0.24*(vB_tip)$);
+    \draw[line width=0.36pt, draw=InkMuted]
+        ($(T0)+0.24*(vB_tip)$) -- ++(0.24*0.86, -0.24*0.26) -- ($(T0)+0.24*(vk_tip)$);
+    \node[font={\sffamily\tiny}, fill=white, draw=RuleLight, line width=0.3pt, rounded corners=1pt,
+          inner xsep=2pt, inner ysep=1pt, align=center]
+        at (17.16, 11.72) {$\vE\perp\vB\perp\vk,\ \omega=ck$\\[-0.5pt]
+         {\color{InkSecondary}\scalebox{0.84}{(proy.\ espacial local en $\Sigma_t$)}}};
+
+    % --- SUB-BLOQUE INFERIOR CENTRAL: PANAL DE FARADAY (MTW) Y DUAL DE HODGE ---
+    % Panel izquierdo: 2-forma de Faraday F (tubos de flujo orientados, sin lineas ocultas!)
+    \begin{scope}[shift={(10.18, 6.24)}]
+        % Caras laterales y superiores visibles (remocion exacta de aristas ocultas)
+        \fill[FillPanel] (0.00,0.92) -- (0.82,1.34) -- (2.06,1.34) -- (1.24,0.92) -- cycle;
+        \fill[FillEmphasis] (1.24,0.00) -- (2.06,0.42) -- (2.06,1.34) -- (1.24,0.92) -- cycle;
+        \fill[white] (0.00,0.00) rectangle (1.24,0.92);
+        % Aristas exteriores y costuras visibles en cara superior y lateral derecha
+        \draw[flux_tube] (0.00,0.92) -- (0.82,1.34) -- (2.06,1.34) -- (2.06,0.42) -- (1.24,0.00);
+        \draw[flux_tube] (0.62,0.92) -- (1.44,1.34);
+        \draw[flux_tube] (1.24,0.92) -- (2.06,1.34);
+        \draw[flux_tube] (1.24,0.46) -- (2.06,0.88);
+        % 2x2 caras frontales con circulacion orientada
+        \foreach \ox/\oy in {0.00/0.00, 0.62/0.00, 0.00/0.46, 0.62/0.46} {
+            \draw[flux_tube] (\ox,\oy) rectangle ++(0.62,0.46);
+            \draw[-{Latex[length=1.15mm,width=0.9mm]}, line width=0.5pt]
+                (\ox+0.19,\oy+0.23) arc[start angle=180, end angle=-80, x radius=0.13, y radius=0.11];
+        }
+    \end{scope}
+    \node[font={\sffamily\tiny\bfseries}, text=InkPrimary] at (11.35, 7.98) {2-forma de Faraday $F$ (MTW)};
+    \node[font={\sffamily\tiny}, text=InkSecondary] at (11.35, 5.95) {Tubos orientados: $\extd F = 0$ (sin bordes)};
+
+    % Panel derecho: Dual de Hodge *F (tubos transversales/ortogonales a F, eje horizontal)
+    \begin{scope}[shift={(15.62, 6.24)}]
+        % Mismo volumen 3D, pero las bocas 2x2 yacen en el plano lateral ortogonal (eje de tubo = +x)
+        \fill[FillPanel] (0.00,0.92) -- (0.82,1.34) -- (2.06,1.34) -- (1.24,0.92) -- cycle;
+        \fill[FillEmphasis] (1.24,0.00) -- (2.06,0.42) -- (2.06,1.34) -- (1.24,0.92) -- cycle;
+        \fill[white] (0.00,0.00) rectangle (1.24,0.92);
+        % Contorno y costuras horizontales (transversales a las bocas frontales de F)
+        \draw[dual_tube] (0.00,0.00) rectangle (1.24,0.92);
+        \draw[dual_tube] (0.00,0.46) -- (1.24,0.46);
+        \draw[dual_tube] (0.00,0.92) -- (0.82,1.34) -- (2.06,1.34) -- (2.06,0.42) -- (1.24,0.00);
+        \draw[dual_tube] (0.41,1.13) -- (1.65,1.13);
+        % Costuras de la red 2x2 sobre la cara lateral derecha ortogonal
+        \draw[dual_tube] (1.24,0.46) -- (2.06,0.88);
+        \draw[dual_tube] (1.65,0.21) -- (1.65,1.13);
+        % Guias sutiles indicando direccion horizontal de los tubos duales (ortogonal a F)
+        \draw[-{Latex[length=1.0mm,width=0.75mm]}, line width=0.4pt, draw=InkMuted] (0.18,0.23) -- (1.06,0.23);
+        \draw[-{Latex[length=1.0mm,width=0.75mm]}, line width=0.4pt, draw=InkMuted] (0.18,0.69) -- (1.06,0.69);
+        % Circulacion orientada opuesta en las 4 bocas oblicuas de la cara derecha
+        \foreach \cx/\cy in {1.445/0.335, 1.855/0.545, 1.445/0.795, 1.855/1.005} {
+            \draw[-{Latex[length=1.0mm,width=0.8mm]}, line width=0.45pt, color=InkSecondary]
+                (\cx-0.08,\cy-0.02) arc[start angle=190, end angle=450, x radius=0.095, y radius=0.085];
+        }
+    \end{scope}
+    \node[font={\sffamily\tiny\bfseries}, text=InkPrimary] at (16.65, 7.98) {Dual de Hodge $\tilde{F} = \hodge F$};
+    \node[font={\sffamily\tiny}, text=InkSecondary] at (16.65, 5.95) {Red ortogonal: $\extd(\hodge F) = \mu_0\Jthree$};
+
+    % Conector dual entre F y *F
+    \draw[dual_link] (13.38, 6.98) -- (14.62, 6.98);
+    \node[font={\sffamily\tiny\bfseries}, fill=white, inner sep=1pt] at (14.00, 7.36) {$\hodge$};
+    \node[font={\sffamily\tiny}, fill=white, inner sep=0.8pt, text=InkSecondary] at (14.00, 6.62) {$\eta_{\mu\nu}$};
+
+    % =========================================================================
+    % COLUMNA III (DERECHA): SECTOR HOMOGENEO (BIANCHI / TOPOLOGIA)
+    % =========================================================================
+    \node[eq_master_box, minimum width=7.50cm, minimum height=1.52cm] (M_hom) at (23.40, 14.92)
+        {\normalsize $\displaystyle \partial_\alpha \!\left(\tfrac{1}{2}\epsilon^{\alpha\beta\gamma\delta}F_{\gamma\delta}\right) = \partial_\alpha \tilde{F}^{\alpha\beta} = 0$\\[3pt]
+         {\sffamily\tiny\color{InkSecondary}
+          identidad de Bianchi $\;\cdot\;$ $\partial_{[\lambda}F_{\mu\nu]} = 0$ $\;\cdot\;$ 4 ecuaciones escalares}};
+
+    \node[eq_law_box, minimum width=7.30cm, minimum height=1.35cm] (L_gaussB) at (23.40, 12.42)
+        {\textbf{\sffamily\scriptsize Ley de Gauss Magn\'etica}\\[2pt]
+         $\displaystyle \nabla\cdot\vB = 0$\\[1.5pt]
+         {\sffamily\tiny\color{InkSecondary}
+          $\partial_i \tilde{F}^{i0} = \nabla\cdot\vB = 0$ \;\;(sin monopolos)}};
+
+    \node[eq_law_box, minimum width=7.30cm, minimum height=1.55cm] (L_faraday) at (23.40, 10.30)
+        {\textbf{\sffamily\scriptsize Ley de Faraday--Lenz}\\[2pt]
+         $\displaystyle \nabla\times\vE + \partial_t\vB = \vzero$\\[1.5pt]
+         {\sffamily\tiny\color{InkSecondary}
+          $\partial_0\tilde{F}^{0i} + \partial_j\tilde{F}^{ji} = -\frac{1}{c}(\nabla\times\vE+\partial_t\vB)_i = 0$}};
+
+    \node[eq_cor_box, minimum width=7.30cm, minimum height=1.30cm] (C_poincare) at (23.40, 8.22)
+        {\textbf{\sffamily\scriptsize Existencia Local del Cuadripotencial (Poincar\'e)}\\[1.5pt]
+         $\displaystyle F_{\mu\nu} = \partial_\mu A_\nu - \partial_\nu A_\mu$\\[1.5pt]
+         {\sffamily\tiny\color{InkSecondary}
+          $A^\mu = (\phi/c,\vA)$ \;\;($\extd F = 0 \Rightarrow F = \extd A$)}};
+
+    \node[eq_cor_box, minimum width=7.30cm, minimum height=1.18cm] (C_gauge) at (23.40, 6.45)
+        {\textbf{\sffamily\scriptsize Invariancia de Calibre $U(1)$}\\[1.5pt]
+         $\displaystyle A_\mu \mapsto A_\mu + \partial_\mu\chi \implies F'_{\mu\nu} = F_{\mu\nu}$};
+
+    % Rutas ortogonales Manhattan en Columna III (espejo limpio por derecha)
+    \draw[flow_arrow_strong] (M_hom.south) -- (23.40, 13.78) -- (27.28, 13.78) -- (27.28, 12.42) -- (L_gaussB.east);
+    \draw[flow_arrow_strong] (27.28, 12.42) -- (27.28, 10.30) -- (L_faraday.east);
+    \draw[flow_arrow_dashed] (L_faraday.south) -- (C_poincare.north);
+    \draw[flow_arrow_dashed] (C_poincare.south) -- (C_gauge.north);
+
+    % Conectores inter-columna (Centro <-> Ramas) en pasillos libres
+    \draw[flow_arrow] (9.10, 14.92) -- (M_inhom.east);
+    \draw[flow_arrow] (18.90, 14.92) -- (M_hom.west);
+
+    % =========================================================================
+    % BANDA 3 (INFERIOR): MATRICES 4x4, INVARIANTES Y FORMAS EXTERIORES
+    % =========================================================================
+
+    % --- PANEL A: Matriz F^{alpha beta} con sombreado exacto por celda ---
+    \node[font={\sffamily\scriptsize\bfseries}, anchor=west] at (0.68, 4.62)
+        {A. TENSOR DE FARADAY $F^{\alpha\beta}$ ($\eta = \diag(+,-,-,-)$)};
+    \draw[RuleLight, line width=0.45pt] (0.68, 4.38) -- (9.02, 4.38);
+
+    \node[anchor=east, font={\normalsize}] at (2.15, 2.86) {$F^{\alpha\beta} =$};
+    \begin{scope}[shift={(2.50, 1.72)}]
+        % Sombreado exacto L (fila 0 y columna 0 = bloque polar E/c)
+        \fill[FillEmphasis, rounded corners=1.2pt] (0.00, 1.71) rectangle (5.20, 2.28);
+        \fill[FillEmphasis, rounded corners=1.2pt] (0.00, 0.00) rectangle (1.30, 2.28);
+        % Parentesis matriciales curvos limpios
+        \draw[InkPrimary, line width=0.8pt] (0.04, 2.30) to[out=225, in=135] (0.04, -0.02);
+        \draw[InkPrimary, line width=0.8pt] (5.16, 2.30) to[out=315, in=45] (5.16, -0.02);
+        % Celdas 4x4 centradas matematicamente
+        \foreach \val [count=\c from 0] in {0, -E_x/c, -E_y/c, -E_z/c}
+            \node[font={\small}] at ({\c*1.30+0.65}, 1.995) {$\val$};
+        \foreach \val [count=\c from 0] in {E_x/c, 0, -B_z, B_y}
+            \node[font={\small}] at ({\c*1.30+0.65}, 1.425) {$\val$};
+        \foreach \val [count=\c from 0] in {E_y/c, B_z, 0, -B_x}
+            \node[font={\small}] at ({\c*1.30+0.65}, 0.855) {$\val$};
+        \foreach \val [count=\c from 0] in {E_z/c, -B_y, B_x, 0}
+            \node[font={\small}] at ({\c*1.30+0.65}, 0.285) {$\val$};
+    \end{scope}
+
+    \node[font={\sffamily\tiny}, text=InkSecondary, align=center] at (4.85, 1.12)
+        {Antisim\'etrico: $F^{\alpha\beta}=-F^{\beta\alpha}$ \;\textbar\;
+         Sombreado: bloque polar ($\vE/c$) \;\textbar\;
+         Blanco: bloque axial ($\vB$)\\
+         $F_{\mu\nu}=\eta_{\mu\alpha}\eta_{\nu\beta}F^{\alpha\beta}$: \;
+         $F_{0i}=+E_i/c$, \; $F_{ij}=-\varepsilon_{ijk}B_k$ \;\textbar\; $[F^{\alpha\beta}]=\mathrm{T}$};
+
+    % --- PANEL B: Matriz dual F~^{alpha beta} con sombreado exacto por celda ---
+    \node[font={\sffamily\scriptsize\bfseries}, anchor=west] at (9.78, 4.62)
+        {B. DUAL DE HODGE $\tilde{F}^{\alpha\beta} = \frac{1}{2}\epsilon^{\alpha\beta\gamma\delta}F_{\gamma\delta}$};
+    \draw[RuleLight, line width=0.45pt] (9.78, 4.38) -- (18.22, 4.38);
+
+    \node[anchor=east, font={\normalsize}] at (11.30, 2.86) {$\tilde{F}^{\alpha\beta} =$};
+    \begin{scope}[shift={(11.65, 1.72)}]
+        % Sombreado exacto L (fila 0 y columna 0 = bloque axial B)
+        \fill[FillEmphasis, rounded corners=1.2pt] (0.00, 1.71) rectangle (5.20, 2.28);
+        \fill[FillEmphasis, rounded corners=1.2pt] (0.00, 0.00) rectangle (1.30, 2.28);
+        \draw[InkPrimary, line width=0.8pt] (0.04, 2.30) to[out=225, in=135] (0.04, -0.02);
+        \draw[InkPrimary, line width=0.8pt] (5.16, 2.30) to[out=315, in=45] (5.16, -0.02);
+        \foreach \val [count=\c from 0] in {0, -B_x, -B_y, -B_z}
+            \node[font={\small}] at ({\c*1.30+0.65}, 1.995) {$\val$};
+        \foreach \val [count=\c from 0] in {B_x, 0, E_z/c, -E_y/c}
+            \node[font={\small}] at ({\c*1.30+0.65}, 1.425) {$\val$};
+        \foreach \val [count=\c from 0] in {B_y, -E_z/c, 0, E_x/c}
+            \node[font={\small}] at ({\c*1.30+0.65}, 0.855) {$\val$};
+        \foreach \val [count=\c from 0] in {B_z, E_y/c, -E_x/c, 0}
+            \node[font={\small}] at ({\c*1.30+0.65}, 0.285) {$\val$};
+    \end{scope}
+
+    \node[font={\sffamily\tiny}, text=InkSecondary, align=center] at (14.00, 1.12)
+        {Dualidad exacta ($\epsilon^{0123}=+1$): \;
+         $(\vE/c,\,\vB)\mapsto(\vB,\,-\vE/c)$\\
+         Involuci\'on lorentziana: \;
+         $\tilde{\tilde{F}}^{\alpha\beta}=-F^{\alpha\beta}$ \;\textbar\;
+         $\tilde{F}_{0i}=+B_i$, \; $\tilde{F}_{ij}=+\varepsilon_{ijk}E_k/c$};
+
+    % --- PANEL C: Invariantes de Lorentz y Diagrama de Formas Exteriores ---
+    \node[font={\sffamily\scriptsize\bfseries}, anchor=west] at (18.98, 4.62)
+        {C. INVARIANTES DE LORENTZ Y C\'ALCULO EXTERIOR};
+    \draw[RuleLight, line width=0.45pt] (18.98, 4.38) -- (27.32, 4.38);
+
+    % Subcaja superior: Invariantes I_1, I_2
+    \node[draw=RuleMedium, fill=FillPanel, rounded corners=2pt, minimum width=8.10cm, minimum height=1.24cm,
+          align=center, font={\footnotesize}] at (23.15, 3.58)
+        {$\InvOne = -\tfrac{1}{2}F_{\alpha\beta}F^{\alpha\beta} = \dfrac{E^2}{c^2} - B^2$ {\sffamily\tiny (escalar)}\\[3pt]
+         $\InvTwo = -\tfrac{1}{4}F_{\alpha\beta}\tilde{F}^{\alpha\beta} = \dfrac{\vE\cdot\vB}{c}$ {\sffamily\tiny (pseudoescalar)}};
+
+    % Subcaja inferior: Co-cadena de formas diferenciales (Deschamps / Hehl-Obukhov)
+    \node[draw=InkPrimary, fill=white, rounded corners=1.5pt, inner xsep=4pt, inner ysep=2.5pt, font={\scriptsize}]
+        (fA) at (20.10, 2.28) {$A$ {\tiny(1)}};
+    \node[draw=InkPrimary, fill=FillEmphasis, rounded corners=1.5pt, inner xsep=4.5pt, inner ysep=2.5pt, font={\scriptsize\bfseries}]
+        (fF) at (22.30, 2.28) {$F$ {\tiny(2)}};
+    \node[draw=RuleMedium, fill=white, rounded corners=1.5pt, inner xsep=4pt, inner ysep=2.5pt, font={\scriptsize}]
+        (f0a) at (24.55, 2.28) {$0$ {\tiny(3)}};
+
+    \node[draw=InkPrimary, fill=FillEmphasis, rounded corners=1.5pt, inner xsep=4pt, inner ysep=2.5pt, font={\scriptsize\bfseries}]
+        (fsF) at (22.30, 1.32) {$\hodge F$ {\tiny(2)}};
+    \node[draw=InkPrimary, fill=white, rounded corners=1.5pt, inner xsep=3.5pt, inner ysep=2.5pt, font={\scriptsize}]
+        (fJ) at (24.80, 1.32) {$\mu_0\Jthree$ {\tiny(3)}};
+    \node[draw=RuleMedium, fill=white, rounded corners=1.5pt, inner xsep=4pt, inner ysep=2.5pt, font={\scriptsize}]
+        (f0b) at (26.78, 1.32) {$0$ {\tiny(4)}};
+
+    \draw[flow_arrow] (fA.east) -- (fF.west) node[midway, above=1pt, font={\sffamily\tiny}] {$\extd$};
+    \draw[flow_arrow] (fF.east) -- (f0a.west) node[midway, above=1pt, font={\sffamily\tiny}] {$\extd$};
+    \draw[dual_link] (fF.south) -- (fsF.north) node[midway, left=2pt, font={\sffamily\tiny}] {$\hodge$};
+    \draw[flow_arrow] (fsF.east) -- (fJ.west) node[midway, above=1pt, font={\sffamily\tiny}] {$\extd$};
+    \draw[flow_arrow] (fJ.east) -- (f0b.west) node[midway, above=1pt, font={\sffamily\tiny}] {$\extd$};
+
+    \node[font={\sffamily\tiny}, text=InkSecondary, anchor=center] at (23.15, 0.85)
+        {Nota ($\epsilon_{0123}=-1$): \; $\Jthree = -\hodge J\flatop$ \;($\codiff F = -\hodge\extd\hodge F = \mu_0 J\flatop$)};
+
+    % =========================================================================
+    % CAPA 4: FOREGROUND — Badges de Referencia (Sin Colisiones)
+    % =========================================================================
+    \begin{pgfonlayer}{foreground}
+        \node[badge_mono] at (1.58, 15.66) {EC. (1)};
+        \node[badge_outline] at (1.58, 13.08) {$\beta = 0$};
+        \node[badge_outline] at (1.58, 11.06) {$\beta = i$};
+
+        \node[badge_mono] at (20.38, 15.66) {EC. (2)};
+        \node[badge_outline] at (20.38, 13.08) {$\beta = 0$};
+        \node[badge_outline] at (20.38, 11.06) {$\beta = i$};
+
+        \node[font={\sffamily\tiny}, text=InkMuted, anchor=east] at (27.52, 0.45)
+            {TATTO-06 \;\textbar\; Est\'andar vectorial monocrom\'atico (LuaLaTeX / PGF)};
+    \end{pgfonlayer}
+
+\end{tikzpicture}
+\end{document}

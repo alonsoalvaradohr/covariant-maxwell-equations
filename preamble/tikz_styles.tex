@@ -1,0 +1,199 @@
+% =============================================================================
+% TATTO-06 — PREÁMBULO MODULAR: ESTILOS TIKZ MONOCROMÁTICOS Y CAPAS PGF
+% Estándar: Publicación científica monocromática, cero colisiones, capas explícitas
+% =============================================================================
+
+% --- Declaración Explícita de Capas PGF (Estándar Tatto) ---
+\pgfdeclarelayer{chassis}
+\pgfdeclarelayer{background}
+\pgfdeclarelayer{foreground}
+\pgfsetlayers{chassis,background,main,foreground}
+
+% --- Paleta Estrictamente Monocromática (Escala de Grises Editorial) ---
+\colorlet{InkPrimary}{black}
+\colorlet{InkSecondary}{black!78}
+\colorlet{InkMuted}{black!52}
+\colorlet{RuleStrong}{black!90}
+\colorlet{RuleMedium}{black!60}
+\colorlet{RuleLight}{black!30}
+\colorlet{FillPanel}{black!3}
+\colorlet{FillCard}{white}
+\colorlet{FillEmphasis}{black!8}
+\colorlet{FillChassis}{black!4}
+\colorlet{FillCone}{black!10}
+\colorlet{FillSlice}{black!6}
+
+% --- Estilos Vectoriales Deterministas ---
+\tikzset{
+    % Marcos estructurales (capa chassis / background)
+    sheet_frame/.style = {
+        draw=InkPrimary,
+        fill=white,
+        line width=1.15pt
+    },
+    sheet_inner_rule/.style = {
+        draw=RuleLight,
+        line width=0.45pt
+    },
+    zone_box/.style = {
+        draw=RuleMedium,
+        fill=FillPanel,
+        dashed,
+        dash pattern=on 4pt off 2.5pt,
+        rounded corners=3pt,
+        line width=0.6pt
+    },
+    zone_box_solid/.style = {
+        draw=RuleStrong,
+        fill=FillPanel,
+        rounded corners=3pt,
+        line width=0.75pt
+    },
+    % Cajas matemáticas y de ecuación
+    eq_master_box/.style = {
+        draw=InkPrimary,
+        fill=FillEmphasis,
+        rounded corners=2.5pt,
+        line width=1.25pt,
+        inner sep=6pt,
+        align=center
+    },
+    eq_law_box/.style = {
+        draw=InkPrimary,
+        fill=FillCard,
+        rounded corners=2pt,
+        line width=0.8pt,
+        inner sep=5pt,
+        align=center
+    },
+    eq_cor_box/.style = {
+        draw=InkSecondary,
+        fill=FillCard,
+        densely dashed,
+        dash pattern=on 3.5pt off 2pt,
+        rounded corners=2pt,
+        line width=0.65pt,
+        inner sep=4.5pt,
+        align=center
+    },
+    matrix_panel/.style = {
+        draw=InkPrimary,
+        fill=FillCard,
+        rounded corners=2pt,
+        line width=0.75pt,
+        inner sep=5pt
+    },
+    % Etiquetas y cintillos
+    banner_title/.style = {
+        font={\sffamily\bfseries\large},
+        text=InkPrimary
+    },
+    zone_label/.style = {
+        font={\sffamily\scriptsize\bfseries},
+        text=InkPrimary,
+        fill=white,
+        inner xsep=3pt,
+        inner ysep=1.2pt
+    },
+    badge_mono/.style = {
+        draw=InkPrimary,
+        fill=InkPrimary,
+        text=white,
+        font={\sffamily\tiny\bfseries},
+        inner xsep=3.5pt,
+        inner ysep=1.6pt,
+        rounded corners=1.2pt
+    },
+    badge_outline/.style = {
+        draw=InkPrimary,
+        fill=white,
+        text=InkPrimary,
+        font={\sffamily\tiny\bfseries},
+        inner xsep=3.2pt,
+        inner ysep=1.4pt,
+        rounded corners=1.2pt,
+        line width=0.6pt
+    },
+    % Conectores ortogonales Manhattan
+    flow_arrow/.style = {
+        draw=InkPrimary,
+        line width=0.85pt,
+        -{Latex[length=2.4mm,width=1.6mm]}
+    },
+    flow_arrow_strong/.style = {
+        draw=InkPrimary,
+        line width=1.1pt,
+        -{Latex[length=2.6mm,width=1.8mm]}
+    },
+    flow_arrow_dashed/.style = {
+        draw=InkSecondary,
+        line width=0.68pt,
+        densely dashed,
+        dash pattern=on 3pt off 2pt,
+        -{Latex[length=2.1mm,width=1.4mm]}
+    },
+    dual_link/.style = {
+        draw=InkPrimary,
+        line width=0.75pt,
+        dotted,
+        dash pattern=on 1.2pt off 1.8pt,
+        {Latex[length=1.9mm,width=1.3mm]}-{Latex[length=1.9mm,width=1.3mm]}
+    },
+    % Geometría de Minkowski y formas diferenciales
+    axis_minkowski/.style = {
+        draw=InkPrimary,
+        line width=0.75pt,
+        -{Latex[length=2.2mm,width=1.4mm]}
+    },
+    lightcone_edge/.style = {
+        draw=InkPrimary,
+        line width=0.8pt
+    },
+    lightcone_hidden/.style = {
+        draw=InkMuted,
+        line width=0.55pt,
+        dashed,
+        dash pattern=on 2.5pt off 2pt
+    },
+    worldline_style/.style = {
+        draw=InkPrimary,
+        line width=1.25pt
+    },
+    vec_E/.style = {
+        draw=InkPrimary,
+        line width=1.2pt,
+        -{Latex[length=2.3mm,width=1.5mm]}
+    },
+    vec_B/.style = {
+        draw=InkPrimary,
+        line width=1.0pt,
+        densely dashed,
+        dash pattern=on 3pt off 1.8pt,
+        -{Latex[length=2.2mm,width=1.4mm]}
+    },
+    vec_k/.style = {
+        draw=InkSecondary,
+        line width=0.9pt,
+        -{Stealth[length=2.4mm,width=1.6mm,open]}
+    },
+    flux_tube/.style = {
+        draw=InkPrimary,
+        line width=0.65pt
+    },
+    dual_tube/.style = {
+        draw=InkMuted,
+        line width=0.55pt,
+        densely dashed,
+        dash pattern=on 2pt off 1.5pt
+    },
+    note_small/.style = {
+        font={\sffamily\scriptsize},
+        text=InkSecondary,
+        align=center
+    },
+    note_tiny/.style = {
+        font={\sffamily\tiny},
+        text=InkSecondary,
+        align=center
+    }
+}

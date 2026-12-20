@@ -1,0 +1,57 @@
+% =============================================================================
+% TATTO-06C — CAPA MATEMATICA PURA MAX-FONT REGISTRADA 1:1 (SOLO ECUACIONES)
+% Lienzo fisico identico a maxwell_lightcone_clean.pdf (22.0 x 16.0 cm).
+% Fondo 100% transparente, 0 lineas del cono, 0 prosa, 0 cajas con relleno.
+% Negro puro 0 G / 0 g, tipografia \LARGE\bfseries\boldmath + \scalebox.
+% Convencion: eta = diag(+1,-1,-1,-1), epsilon^{0123} = +1 (SI).
+% Compilacion: lualatex -output-directory=figures/tikz figures/tikz/maxwell_lightcone_math_clean.tex
+% =============================================================================
+\documentclass[border=0pt]{standalone}
+
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+    % --- Protagonistas: Dos Ecuaciones Covariantes Fundamentales de Maxwell ---
+    \node[anchor=center, inner sep=0, outer sep=0, text=black, font=\LARGE\bfseries\boldmath] at (5.40, 14.68) {\scalebox{1.96}{$\displaystyle \partial_\alpha F^{\alpha\beta} = \mu_0 J^\beta$}};
+    \node[anchor=center, inner sep=0, outer sep=0, text=black, font=\LARGE\bfseries\boldmath] at (16.40, 14.68) {\scalebox{1.96}{$\displaystyle \partial_\alpha \!\left(\tfrac{1}{2}\epsilon^{\alpha\beta\gamma\delta} F_{\gamma\delta}\right) = 0$}};
+
+    % --- Cuadripotencial de Poincare e Invariancia de Calibre (Sup. Izquierda) ---
+    \node[anchor=center, inner sep=0, outer sep=0, text=black, font=\LARGE\bfseries\boldmath] at (4.20, 12.16) {\scalebox{1.28}{$\displaystyle F_{\mu\nu} = \partial_\mu A_\nu - \partial_\nu A_\mu$}};
+    \node[anchor=center, inner sep=0, outer sep=0, text=black, font=\LARGE\bfseries\boldmath] at (4.20, 10.92) {\scalebox{1.28}{$\displaystyle A_\mu \mapsto A_\mu + \partial_\mu\chi$}};
+
+    % --- Metrica Nula del Cono de Luz (Sup. Derecha) ---
+    \node[anchor=center, inner sep=0, outer sep=0, text=black, font=\LARGE\bfseries\boldmath] at (18.42, 12.56) {\scalebox{1.28}{$\displaystyle c^2 t^2 - \|\mathbf{x}\|^2 = 0$}};
+    \node[anchor=center, inner sep=0, outer sep=0, text=black, font=\LARGE\bfseries\boldmath] at (18.42, 11.42) {\scalebox{1.28}{$\displaystyle \eta_{\mu\nu}\Delta x^\mu \Delta x^\nu = 0$}};
+
+    % --- Cuadricorriente y Conservacion de Carga (Media Izquierda) ---
+    \node[anchor=center, inner sep=0, outer sep=0, text=black, font=\LARGE\bfseries\boldmath] at (3.10, 6.84) {\scalebox{1.28}{$\displaystyle J^\beta = (c\rho, \mathbf{J})$}};
+    \node[anchor=center, inner sep=0, outer sep=0, text=black, font=\LARGE\bfseries\boldmath] at (3.10, 5.62) {\scalebox{1.28}{$\displaystyle \partial_\beta J^\beta = 0$}};
+
+    % --- Triada Electromagnetica y Dispersion en Vacio (Media Derecha) ---
+    \node[anchor=center, inner sep=0, outer sep=0, text=black, font=\LARGE\bfseries\boldmath] at (17.98, 6.58) {\scalebox{1.28}{$\displaystyle \mathbf{E}\perp\mathbf{B}\perp\mathbf{k},\; \omega = c k$}};
+
+    % --- Ecuacion de Onda en Calibre de Lorenz (Inf. Izquierda) ---
+    \node[anchor=center, inner sep=0, outer sep=0, text=black, font=\LARGE\bfseries\boldmath] at (5.12, 1.50) {\scalebox{1.28}{$\displaystyle \Box A^\beta = \mu_0 J^\beta \;\;(\partial_\alpha A^\alpha = 0)$}};
+
+    % --- Invariantes de Lorentz del Campo (Inf. Derecha) ---
+    \node[anchor=center, inner sep=0, outer sep=0, text=black, font=\LARGE\bfseries\boldmath] at (16.65, 2.26) {\scalebox{1.28}{$\displaystyle I_1 = -\tfrac{1}{2}F_{\alpha\beta}F^{\alpha\beta} = \tfrac{E^2}{c^2} - B^2$}};
+    \node[anchor=center, inner sep=0, outer sep=0, text=black, font=\LARGE\bfseries\boldmath] at (16.65, 0.90) {\scalebox{1.28}{$\displaystyle I_2 = -\tfrac{1}{4}F_{\alpha\beta}\tilde{F}^{\alpha\beta} = \tfrac{\mathbf{E}\cdot\mathbf{B}}{c}$}};
+
+    % --- Simbolos matematicos minimos de ejes y triada (alineados a puntas) ---
+    \node[anchor=center, inner sep=0, outer sep=0, text=black, font=\LARGE\bfseries\boldmath] at (10.80, 13.18) {\scalebox{0.88}{$x^0$}};
+    \node[anchor=center, inner sep=0, outer sep=0, text=black, font=\LARGE\bfseries\boldmath] at (16.28, 5.30) {\scalebox{0.88}{$x^1$}};
+    \node[anchor=center, inner sep=0, outer sep=0, text=black, font=\LARGE\bfseries\boldmath] at (14.18, 7.46) {\scalebox{0.88}{$x^2$}};
+    \node[anchor=center, inner sep=0, outer sep=0, text=black, font=\LARGE\bfseries\boldmath] at (15.50, 10.50) {\scalebox{0.66}{$\mathbf{E}$}};
+    \node[anchor=center, inner sep=0, outer sep=0, text=black, font=\LARGE\bfseries\boldmath] at (14.56, 8.53) {\scalebox{0.66}{$\mathbf{B}$}};
+    \node[anchor=center, inner sep=0, outer sep=0, text=black, font=\LARGE\bfseries\boldmath] at (16.92, 8.72) {\scalebox{0.66}{$\mathbf{k}$}};
+
+    % Lienzo fisico fijo identico 1:1 en los 3 archivos standalone
+    \pgfresetboundingbox
+    \path[use as bounding box] (0,0) rectangle (22,16);
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,116 @@
+% =============================================================================
+% TATTO-06 — PREÁMBULO MODULAR: MACROS TENSORIALES Y VECTORIALES AGNÓSTICAS
+% Estándar: 100% simbólico/paramétrico, SI con puente explícito a unidades naturales
+% =============================================================================
+
+% --- Operadores Diferenciales y Geométricos ---
+\newcommand{\pderiv}[1]{\partial_{#1}}
+\newcommand{\pderivup}[1]{\partial^{#1}}
+\newcommand{\dAlembert}{\Box}
+\newcommand{\extd}{\mathrm{d}}
+\newcommand{\hodge}{\star}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\codiff}{\delta}
+\newcommand{\flatop}{^\flat}
+\newcommand{\sharpop}{^\sharp}
+\newcommand{\diag}{\operatorname{diag}}
+
+% --- Tensores y Campos del Electromagnetismo Covariante ---
+\newcommand{\Minkowski}{\mathcal{M}}
+\newcommand{\etam}{\eta_{\mu\nu}}
+\newcommand{\etamup}{\eta^{\mu\nu}}
+\newcommand{\Fup}{F^{\alpha\beta}}
+\newcommand{\Flow}{F_{\mu\nu}}
+\newcommand{\Fdualup}{\tilde{F}^{\alpha\beta}}
+\newcommand{\Fduallow}{\tilde{F}_{\mu\nu}}
+\newcommand{\LCup}{\epsilon^{\alpha\beta\gamma\delta}}
+\newcommand{\LClow}{\epsilon_{\alpha\beta\gamma\delta}}
+\newcommand{\Aup}{A^{\mu}}
+\newcommand{\Alow}{A_{\mu}}
+\newcommand{\Jup}{J^{\beta}}
+\newcommand{\Jlow}{J_{\beta}}
+\newcommand{\Jthree}{\mathcal{J}}
+\newcommand{\LambdaBoost}{\Lambda^{\mu}{}_{\nu}}
+
+% --- Campos Vectoriales Clásicos ---
+\newcommand{\vE}{\mathbf{E}}
+\newcommand{\vB}{\mathbf{B}}
+\newcommand{\vD}{\mathbf{D}}
+\newcommand{\vH}{\mathbf{H}}
+\newcommand{\vA}{\mathbf{A}}
+\newcommand{\vJ}{\mathbf{J}}
+\newcommand{\vk}{\mathbf{k}}
+\newcommand{\vx}{\mathbf{x}}
+\newcommand{\vS}{\mathbf{S}}
+\newcommand{\vbeta}{\boldsymbol{\beta}}
+\newcommand{\vzero}{\mathbf{0}}
+
+% --- Constantes Fundamentales Simbólicas (Agnosticismo Paramétrico) ---
+\newcommand{\epszero}{\varepsilon_0}
+\newcommand{\muzero}{\mu_0}
+\newcommand{\Zzero}{Z_0}
+\newcommand{\InvOne}{I_1}
+\newcommand{\InvTwo}{I_2}
+
+% --- Las Dos Ecuaciones Covariantes Fundamentales ---
+\newcommand{\MaxwellInhom}{\partial_\alpha F^{\alpha\beta} = \mu_0 J^\beta}
+\newcommand{\MaxwellHom}{\partial_\alpha \tilde{F}^{\alpha\beta} = 0}
+\newcommand{\MaxwellHomExp}{\partial_\alpha \left(\frac{1}{2}\epsilon^{\alpha\beta\gamma\delta} F_{\gamma\delta}\right) = 0}
+
+% --- Entornos Formales (Solo fuera de standalone) ---
+\makeatletter
+\@ifclassloaded{standalone}{}{%
+    \theoremstyle{plain}
+    \newtheorem{theorem}{Teorema}[chapter]
+    \newtheorem{lemma}[theorem]{Lema}
+    \newtheorem{corollary}[theorem]{Corolario}
+    \newtheorem{proposition}[theorem]{Proposición}
+    \theoremstyle{definition}
+    \newtheorem{definition}[theorem]{Definición}
+    \theoremstyle{remark}
+    \newtheorem{remark}[theorem]{Observación}
+    \newtheorem{convention}[theorem]{Convención}
+
+    % Cajas sutiles monocromáticas para teoremas y definiciones clave
+    \tcolorboxenvironment{theorem}{
+        colback=black!2.5,
+        colframe=black!85,
+        boxrule=0.6pt,
+        leftrule=2.2pt,
+        arc=1.5pt,
+        breakable,
+        before skip=9pt,
+        after skip=9pt
+    }
+    \tcolorboxenvironment{lemma}{
+        colback=black!1.5,
+        colframe=black!65,
+        boxrule=0.5pt,
+        leftrule=1.8pt,
+        arc=1.5pt,
+        breakable,
+        before skip=8pt,
+        after skip=8pt
+    }
+    \tcolorboxenvironment{corollary}{
+        colback=black!1.5,
+        colframe=black!55,
+        boxrule=0.45pt,
+        leftrule=1.5pt,
+        arc=1.5pt,
+        breakable,
+        before skip=8pt,
+        after skip=8pt
+    }
+    \tcolorboxenvironment{definition}{
+        colback=white,
+        colframe=black!75,
+        boxrule=0.55pt,
+        leftrule=2pt,
+        arc=1.5pt,
+        breakable,
+        before skip=8pt,
+        after skip=8pt
+    }
+}
+\makeatother

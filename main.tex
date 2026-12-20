@@ -1,0 +1,152 @@
+\documentclass[11pt,a4paper,titlepage,oneside]{book}
+
+% =============================================================================
+% TATTO-06 — DOSSIER TÉCNICO MAESTRO (ESTÁNDAR MULTI-AGENTE 2026)
+% Tema: Ecuaciones Covariantes de Maxwell (Dos Ecuaciones Tensoriales)
+% Motor: LuaLaTeX (LuaHBTeX / TeX Live 2025)
+% =============================================================================
+
+% --- Idioma y Tipografía Regional ---
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
+
+% --- Geometría de Página ---
+\usepackage{geometry}
+\geometry{
+    a4paper,
+    top=25mm,
+    bottom=25mm,
+    left=25mm,
+    right=25mm,
+    footskip=12mm
+}
+
+% --- Preámbulos Modulares ---
+\input{preamble/packages.tex}
+\input{preamble/tikz_styles.tex}
+\input{preamble/macros.tex}
+
+% --- Higiene Tipográfica ---
+\emergencystretch 3em
+\hfuzz 1.0pt
+\vfuzz 1.0pt
+\hbadness 2000
+\vbadness 2000
+
+% --- Entorno Resumen para clase book ---
+\newenvironment{abstract}{%
+    \begin{quotation}\small\noindent\textbf{\abstractname.---}\ignorespaces
+}{%
+    \end{quotation}\par\bigskip
+}
+
+% =============================================================================
+% METADATOS DE PORTADA
+% =============================================================================
+\title{%
+    \vspace{-1.4cm}
+    \textbf{\huge Proyecto Tatto-06: Ecuaciones Covariantes de Maxwell}\\[0.55cm]
+    \Large Reducción en Dos Ecuaciones Tensoriales, Geometría Diferencial de Formas,\\[0.15cm]
+    Representación Gráfica Universal y Validación Cruzada
+}
+
+\author{%
+    \textbf{Arquitectura de Física Matemática \& QA Relativista (2026 Standard)}\\[0.2cm]
+    \textit{Colección Monográfica Tatto --- \texttt{06\_ecuaciones\_maxwell\_diferencial}}
+}
+
+\date{\today}
+
+\begin{document}
+
+\frontmatter
+
+\hypersetup{pageanchor=false}
+\maketitle
+\hypersetup{pageanchor=true}
+
+\begin{abstract}
+Este dossier técnico formaliza, demuestra sin huecos algebraicos, ilustra de manera universal y valida computacionalmente la reducción covariante de las cuatro ecuaciones clásicas de Maxwell del electromagnetismo en dos únicas ecuaciones tensoriales sobre el espacio-tiempo plano de Minkowski $\Minkowski = (\mathbb{R}^{1,3}, \eta)$ con signatura $\etam = \diag(+1,-1,-1,-1)$, tensor de Levi-Civita $\epsilon^{0123}=+1$ ($\epsilon_{0123}=-1$) y unidades SI ($\epszero\muzero = c^{-2}$):
+\[
+    \MaxwellInhom
+    \qquad\text{y}\qquad
+    \MaxwellHomExp \equiv \MaxwellHom.
+\]
+Se documenta con rigor tensorial la corrección del índice libre contravariante en $\Jup$ frente a la errata $J_\beta$ presente en la imagen de referencia del usuario, se demuestra la involución lorentziana $\tilde{\tilde{F}}^{\alpha\beta} = -F^{\alpha\beta}$ y se prueban formalmente: (i) la equivalencia exacta con las leyes de Gauss eléctrica, Ampère--Maxwell, Gauss magnética y Faraday--Lenz; (ii) la conservación de la cuadricorriente $\partial_\beta J^\beta = 0$; (iii) el Lema de Poincaré, la invariancia de calibre $U(1)$ y la ecuación de onda $\dAlembert A^\beta = \muzero J^\beta$ en calibre de Lorenz; y (iv) la covarianza bajo $SO^+(1,3)$, los dos invariantes $\InvOne = E^2/c^2 - B^2$ e $\InvTwo = \vE\cdot\vB/c$, y la formulación en formas exteriores $\extd F = 0$, $\extd(\hodge F) = -\muzero\hodge J\flatop \equiv \muzero\Jthree$.
+
+Asimismo, el documento incluye una lámina maestra vectorial monocromática \texttt{standalone} que sintetiza en una sola composición el cono de luz de Minkowski, la foliación $\Sigma_t$, el panal de tubos de flujo de $F$ y su dual $\hodge F$, las bifurcaciones hacia las cuatro leyes clásicas, las matrices $4\times 4$ explícitas y la co-cadena exterior. Finalmente, todos los resultados analíticos se contrastan mediante dos gemelos digitales independientes en Python (\texttt{NumPy/Jet2} + FDTD Yee 1D) y MATLAB R2026b núcleo, incrustados físicamente en este PDF conforme a ISO~32000-1.
+\end{abstract}
+
+\tableofcontents
+\listoffigures
+\listoftables
+\cleardoublepage
+
+% =============================================================================
+% CUERPO PRINCIPAL: CAPÍTULOS MODULARES
+% =============================================================================
+\mainmatter
+
+\input{chapters/01_minkowski_tensors_body.tex}
+\input{chapters/02_equivalence_gauge_body.tex}
+\input{chapters/03_lorentz_forms_graphics_body.tex}
+\input{chapters/04_numerical_validation_body.tex}
+
+% =============================================================================
+% APÉNDICES Y BIBLIOGRAFÍA PRIMARIA VERIFICADA
+% =============================================================================
+\appendix
+\input{appendices/A_digital_twins.tex}
+
+\backmatter
+\begin{thebibliography}{9}
+
+\bibitem{jackson1999}
+J.~D. Jackson,
+\emph{Classical Electrodynamics}, 3.ª ed.,
+John Wiley \& Sons, Nueva York, 1999.
+ISBN~978-0471309321.
+
+\bibitem{landau1975}
+L.~D. Landau y E.~M. Lifshitz,
+\emph{The Classical Theory of Fields}, Vol.~2 (\emph{Course of Theoretical Physics}), 4.ª ed. inglesa revisada,
+Pergamon Press, Oxford, 1975.
+ISBN~978-0080181769.
+
+\bibitem{griffiths2013}
+D.~J. Griffiths,
+\emph{Introduction to Electrodynamics}, 4.ª ed.,
+Pearson, Boston, 2013.
+ISBN~978-0321856562.
+
+\bibitem{mtw1973}
+C.~W. Misner, K.~S. Thorne y J.~A. Wheeler,
+\emph{Gravitation},
+W.~H. Freeman, San Francisco, 1973.
+ISBN~978-0716703440.
+
+\bibitem{hehl2003}
+F.~W. Hehl y Y.~N. Obukhov,
+\emph{Foundations of Classical Electrodynamics: Charge, Flux, and Metric},
+Progress in Mathematical Physics, Vol.~33, Birkhäuser, Boston, 2003.
+ISBN~978-0817642228.
+
+\bibitem{penrose2004}
+R.~Penrose,
+\emph{The Road to Reality: A Complete Guide to the Laws of the Universe},
+Jonathan Cape, Londres, 2004.
+ISBN~978-0224044479.
+
+\bibitem{deschamps1981}
+G.~A. Deschamps,
+«Electromagnetics and differential forms»,
+\emph{Proceedings of the IEEE}, vol.~69, n.º~6, pp.~676--696, junio de 1981.
+DOI:~\texttt{10.1109/PROC.1981.12048}.
+
+\bibitem{warnick1997}
+K.~F. Warnick, R.~H. Selfridge y D.~V. Arnold,
+«Teaching electromagnetic field theory using differential forms»,
+\emph{IEEE Transactions on Education}, vol.~40, n.º~1, pp.~53--68, febrero de 1997.
+
+\end{thebibliography}
+
+\end{document}

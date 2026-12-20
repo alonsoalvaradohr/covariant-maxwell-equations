@@ -1,0 +1,211 @@
+% =============================================================================
+% TATTO-06 — CAPÍTULO 1 (BODY): MINKOWSKI, FARADAY Y DUAL DE HODGE
+% =============================================================================
+\chapter[Minkowski, Faraday y Dual de Hodge]{Espacio-Tiempo de Minkowski, Tensor de Campo y Dual de Hodge}
+\label{ch:minkowski_tensors}
+
+\section{Postulados Geométricos y Convenciones Canónicas}
+La electrodinámica clásica es intrínsecamente una teoría relativista especial \cite{jackson1999,landau1975,griffiths2013}. Para formular de manera unificada y covariante las cuatro ecuaciones diferenciales de Maxwell en dos únicas identidades tensoriales, es imprescindible fijar sin ambigüedad la signatura métrica, el sistema de unidades y la orientación del espacio-tiempo.
+
+\begin{convention}[Marco canónico TATTO-06 en SI]
+\label{conv:canonical_si}
+Se adopta el espacio-tiempo plano de Minkowski $\Minkowski = (\mathbb{R}^{1,3}, \eta)$ dotado de coordenadas inerciales cartesianas $x^\mu = (x^0, x^1, x^2, x^3) = (ct, x, y, z)$, con índices griegos $\alpha,\beta,\gamma,\delta,\mu,\nu \in \{0,1,2,3\}$ e índices espaciales latinos $i,j,k \in \{1,2,3\}$ bajo el convenio de suma de Einstein:
+\begin{enumerate}
+    \item \textbf{Métrica de Minkowski (signatura «mayoritariamente negativa»):}
+    \begin{equation}
+        \etam = \etamup = \diag(+1, -1, -1, -1), \qquad
+        \extd s^2 = \etam \dd x^\mu \dd x^\nu = c^2 \dd t^2 - \|\extd\vx\|^2.
+        \label{eq:minkowski_metric}
+    \end{equation}
+    \item \textbf{Unidades del Sistema Internacional (SI):} Las constantes de vacío satisfacen $\epszero\muzero = c^{-2}$ y la impedancia característica del vacío es $\Zzero = \sqrt{\muzero/\epszero} = \muzero c = (\epszero c)^{-1}$.
+    \item \textbf{Operadores diferenciales:} El cuadrigradiente covariante, su versión contravariante y el operador d'Alembertiano se definen como
+    \begin{equation}
+        \pderiv{\mu} \equiv \frac{\partial}{\partial x^\mu} = \left(\frac{1}{c}\partial_t,\,\nabla\right), \quad
+        \pderivup{\mu} = \etamup \pderiv{\nu} = \left(\frac{1}{c}\partial_t,\,-\nabla\right), \quad
+        \dAlembert \equiv \pderiv{\mu}\pderivup{\mu} = \frac{1}{c^2}\partial_t^2 - \nabla^2.
+        \label{eq:four_gradient}
+    \end{equation}
+    \item \textbf{Símbolo/tensor de Levi-Civita 4D y 3D:} En coordenadas cartesianas de Minkowski ($\det\eta = -1$, $\sqrt{-\det\eta}=1$), se fija $\epsilon^{0123} = +1$ (totalmente antisimétrico) y el tensor covariante se obtiene bajando los cuatro índices con $\eta$:
+    \begin{equation}
+        \epsilon_{0123} = \eta_{00}\eta_{11}\eta_{22}\eta_{33}\epsilon^{0123}
+        = (+1)(-1)(-1)(-1)(+1) = -1.
+        \label{eq:levi_civita_sign}
+    \end{equation}
+    Para el espacio euclidiano $\mathbb{R}^3$ se mantiene la orientación dextrógira $\varepsilon_{123} = \varepsilon^{123} = +1$.
+\end{enumerate}
+\end{convention}
+
+\begin{remark}[Densidad tensorial en espacio-tiempo curvo]
+En una variedad lorentziana general $(M,g)$ con $g \equiv \det(g_{\mu\nu}) < 0$, el símbolo combinatorio contravariante de Levi-Civita $[\alpha\beta\gamma\delta]_{\mathrm{up}}$ (fijado por $[0123]_{\mathrm{up}} = +1$) es una densidad tensorial de peso $+1$. El pseudotensor contravariante genuino es $\varepsilon^{\alpha\beta\gamma\delta} = (-g)^{-1/2}[\alpha\beta\gamma\delta]_{\mathrm{up}}$, y al bajar los cuatro índices mediante la métrica resulta el pseudotensor covariante
+\[
+    \varepsilon_{\alpha\beta\gamma\delta}
+    = g_{\alpha\mu}g_{\beta\nu}g_{\gamma\rho}g_{\delta\sigma}\varepsilon^{\mu\nu\rho\sigma}
+    = g\,\varepsilon^{\alpha\beta\gamma\delta}
+    = -(-g)^{+1/2}[\alpha\beta\gamma\delta]_{\mathrm{up}}
+    = (-g)^{+1/2}[\alpha\beta\gamma\delta]_{\mathrm{down}},
+\]
+donde en la penúltima igualdad se usó $g = -(-g) < 0$ y en la última se introdujo el símbolo covariante $[0123]_{\mathrm{down}} = -1$ (peso $-1$). Esta expresión concuerda exactamente con \eqref{eq:levi_civita_sign} ($\epsilon_{0123} = -1$) en Minkowski cartesiano, donde $g = -1$ y $(-g)^{1/2} = 1$.
+\end{remark}
+
+\section{Cuadripotencial, Cuadricorriente y Diagnóstico de la Imagen Objetivo}
+\begin{definition}[Cuadripotencial, cuadrifuente y tensores electromagnéticos]
+\label{def:faraday_and_dual}
+Sean $\phi$ y $\vA$ los potenciales escalar y vectorial tales que $\vE = -\nabla\phi - \partial_t\vA$ y $\vB = \nabla\times\vA$, y sean $\rho$ y $\vJ$ las densidades de carga y corriente eléctrica. Se definen:
+\begin{align}
+    \Aup &= (\phi/c,\,\vA), & \Alow &= \eta_{\mu\nu}A^\nu = (\phi/c,\,-\vA), \label{eq:four_potential}\\
+    \Jup &= (c\rho,\,\vJ),  & \Jlow &= \eta_{\beta\nu}J^\nu = (c\rho,\,-\vJ). \label{eq:four_current}
+\end{align}
+El \textbf{tensor covariante de Faraday} y su \textbf{tensor contravariante} se definen por
+\begin{equation}
+    F_{\mu\nu} \equiv \partial_\mu A_\nu - \partial_\nu A_\mu, \qquad
+    F^{\alpha\beta} \equiv \eta^{\alpha\mu}\eta^{\beta\nu} F_{\mu\nu} = \partial^\alpha A^\beta - \partial^\beta A^\alpha,
+    \label{eq:faraday_def}
+\end{equation}
+y el \textbf{tensor dual de Hodge contravariante} (pseudotensor de rango $(2,0)$) se define mediante
+\begin{equation}
+    \tilde{F}^{\alpha\beta} \equiv \frac{1}{2}\epsilon^{\alpha\beta\gamma\delta} F_{\gamma\delta}.
+    \label{eq:hodge_dual_def}
+\end{equation}
+\end{definition}
+
+El análisis dimensional en SI confirma la consistencia exacta de \eqref{eq:four_potential}--\eqref{eq:hodge_dual_def}: $[\phi/c] = \si{\volt\second\per\meter} = \si{\tesla\meter} = [A_i]$, $[c\rho] = \si{\coulomb\per\meter\squared\per\second} = \si{\ampere\per\meter\squared} = [J_i]$, $[F^{\alpha\beta}] = [\tilde{F}^{\alpha\beta}] = \si{\tesla}$, $[\partial_\alpha F^{\alpha\beta}] = \si{\tesla\per\meter}$ y $[\muzero J^\beta] = (\si{\henry\per\meter})(\si{\ampere\per\meter\squared}) = \si{\weber\per\meter\cubed} = \si{\tesla\per\meter}$.
+
+\begin{remark}[Corrección formal de índice en la imagen de referencia del usuario]
+\label{rem:index_errata}
+La imagen objetivo \texttt{KnowledgeBase/maxwell\_target\_equations\_reference.png} presenta literalmente el par de expresiones
+\[
+    \partial_\alpha F^{\alpha\beta} = \mu_0 J_\beta
+    \qquad\text{y}\qquad
+    \partial_\alpha \frac{1}{2}\epsilon^{\alpha\beta\gamma\delta} F_{\gamma\delta} = 0.
+\]
+La segunda ecuación es indexalmente correcta: $\alpha$, $\gamma$ y $\delta$ aparecen contraídos (uno superior y uno inferior), dejando un único índice libre $\beta$ superior. En cambio, la primera ecuación contiene una \textbf{errata clásica de balance de índices}:
+\begin{itemize}
+    \item En el miembro izquierdo, $\partial_\alpha$ (covariante) se contrae con el primer índice de $F^{\alpha\beta}$ (contravariante), dejando $\beta$ \textbf{libre en posición superior} (cuadrivector contravariante).
+    \item En el miembro derecho, $J_\beta = \eta_{\beta\nu}J^\nu = (c\rho, -\vJ)$ posee $\beta$ en posición \textbf{inferior} (covector). Bajo la métrica \eqref{eq:minkowski_metric}, para $\beta=0$ se cumple $J_0 = +J^0 = c\rho$ (coincidencia accidental), pero para $\beta=i\in\{1,2,3\}$ resulta $J_i = -J^i = -(\vJ)_i$, invirtiendo el signo físico de la corriente en la ley de Ampère--Maxwell y destruyendo la covarianza de Lorentz.
+\end{itemize}
+La escritura tensorial rigurosamente correcta es, por tanto,
+\begin{equation}
+    \MaxwellInhom
+    \qquad\Longleftrightarrow\qquad
+    \partial_\alpha F^{\alpha}{}_{\beta} = \mu_0 J_\beta,
+    \label{eq:corrected_inhom}
+\end{equation}
+donde en la segunda forma se ha bajado el índice libre $\beta$ en ambos miembros mediante $\eta_{\beta\nu}$ (al ser $\eta_{\beta\nu}$ constante, conmuta con $\partial_\alpha$).
+\end{remark}
+
+\section{Estructura Matricial y Propiedades Algebraicas}
+\begin{lemma}[Antisimetría, forma matricial explícita e involución dual]
+\label{lem:algebraic_properties}
+Bajo la Convención~\ref{conv:canonical_si} y la Definición~\ref{def:faraday_and_dual}, los tensores $F_{\mu\nu}$, $F^{\alpha\beta}$ y $\tilde{F}^{\alpha\beta}$ verifican:
+\begin{enumerate}
+    \item \textbf{Antisimetría:} $F_{\mu\nu} = -F_{\nu\mu}$, $F^{\alpha\beta} = -F^{\beta\alpha}$ y $\tilde{F}^{\alpha\beta} = -\tilde{F}^{\beta\alpha}$.
+    \item \textbf{Identificación de componentes:} Para $i,j\in\{1,2,3\}$,
+    \begin{align}
+        F_{0i} &= +\frac{E_i}{c}, & F_{ij} &= -\varepsilon_{ijk} B_k, &
+        F^{0i} &= -\frac{E_i}{c}, & F^{ij} &= -\varepsilon_{ijk} B_k, \label{eq:F_components}\\
+        \tilde{F}^{0i} &= -B_i, & \tilde{F}^{ij} &= +\frac{1}{c}\varepsilon_{ijk} E_k, &
+        \tilde{F}_{0i} &= +B_i, & \tilde{F}_{ij} &= +\frac{1}{c}\varepsilon_{ijk} E_k. \label{eq:Fdual_components}
+    \end{align}
+    \item \textbf{Contracción de Levi-Civita:}
+    \begin{equation}
+        \epsilon^{\alpha\beta\gamma\delta}\epsilon_{\alpha\beta\mu\nu}
+        = -2\left(\delta^\gamma_\mu \delta^\delta_\nu - \delta^\gamma_\nu \delta^\delta_\mu\right).
+        \label{eq:lc_contraction}
+    \end{equation}
+    \item \textbf{Involución del doble dual:} $\tilde{\tilde{F}}^{\alpha\beta} \equiv \frac{1}{2}\epsilon^{\alpha\beta\gamma\delta}\tilde{F}_{\gamma\delta} = -F^{\alpha\beta}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\textbf{(1)} La antisimetría de $F_{\mu\nu} = \partial_\mu A_\nu - \partial_\nu A_\mu$ es inmediata al permutar $\mu\leftrightarrow\nu$; la de $F^{\alpha\beta}$ sigue de la simetría de $\eta^{\alpha\mu}$, y la de $\tilde{F}^{\alpha\beta}$ de la antisimetría de $\epsilon^{\alpha\beta\gamma\delta}$ en $(\alpha,\beta)$.
+
+\textbf{(2)} Evaluando directamente $F_{\mu\nu} = \partial_\mu A_\nu - \partial_\nu A_\mu$ con $A_\mu = (\phi/c, -A_x, -A_y, -A_z)$ y $\partial_\mu = (c^{-1}\partial_t, \partial_x, \partial_y, \partial_z)$:
+\[
+    F_{0i} = \partial_0 A_i - \partial_i A_0
+           = \frac{1}{c}\partial_t(-A_i) - \partial_i\!\left(\frac{\phi}{c}\right)
+           = \frac{1}{c}\left(-\partial_i\phi - \partial_t A_i\right)
+           = +\frac{E_i}{c}.
+\]
+Para las componentes puramente espaciales,
+\[
+    F_{ij} = \partial_i(-A_j) - \partial_j(-A_i) = -(\partial_i A_j - \partial_j A_i) = -\varepsilon_{ijk}(\nabla\times\vA)_k = -\varepsilon_{ijk}B_k,
+\]
+lo que da explícitamente $F_{12} = -B_z$, $F_{13} = +B_y$ y $F_{23} = -B_x$. Subiendo índices mediante $F^{\alpha\beta} = \eta^{\alpha\mu}\eta^{\beta\nu}F_{\mu\nu}$, como $\eta^{00}=+1$ y $\eta^{ii}=-1$, se obtiene $F^{0i} = (+1)(-1)F_{0i} = -E_i/c$, $F^{i0} = +E_i/c$ y $F^{ij} = (-1)(-1)F_{ij} = F_{ij}$. En forma matricial:
+\begin{equation}
+    F^{\alpha\beta} =
+    \begin{pmatrix}
+        0 & -E_x/c & -E_y/c & -E_z/c \\
+        E_x/c & 0 & -B_z & B_y \\
+        E_y/c & B_z & 0 & -B_x \\
+        E_z/c & -B_y & B_x & 0
+    \end{pmatrix}, \qquad
+    F_{\mu\nu} =
+    \begin{pmatrix}
+        0 & E_x/c & E_y/c & E_z/c \\
+        -E_x/c & 0 & -B_z & B_y \\
+        -E_y/c & B_z & 0 & -B_x \\
+        -E_z/c & -B_y & B_x & 0
+    \end{pmatrix}.
+    \label{eq:F_matrices}
+\end{equation}
+
+Para el dual $\tilde{F}^{\alpha\beta} = \frac{1}{2}\epsilon^{\alpha\beta\gamma\delta}F_{\gamma\delta}$, la antisimetría de $F_{\gamma\delta}$ cancela el factor $\frac{1}{2}$ al sumar sobre cada par ordenado:
+\begin{align*}
+    \tilde{F}^{01} &= \epsilon^{0123} F_{23} = (+1)(-B_x) = -B_x, \\
+    \tilde{F}^{02} &= \epsilon^{0231} F_{31} = (+1)(-B_y) = -B_y, \\
+    \tilde{F}^{03} &= \epsilon^{0312} F_{12} = (+1)(-B_z) = -B_z, \\
+    \tilde{F}^{12} &= \epsilon^{1203} F_{03} = (+1)(+E_z/c) = +E_z/c, \\
+    \tilde{F}^{13} &= \epsilon^{1302} F_{02} = (-1)(+E_y/c) = -E_y/c, \\
+    \tilde{F}^{23} &= \epsilon^{2301} F_{01} = (+1)(+E_x/c) = +E_x/c,
+\end{align*}
+donde las paridades de las permutaciones $(0,2,3,1)$, $(0,3,1,2)$, $(1,2,0,3)$ y $(2,3,0,1)$ son pares ($+1$), mientras que $(1,3,0,2)$ es impar ($-1$). Por tanto,
+\begin{equation}
+    \tilde{F}^{\alpha\beta} =
+    \begin{pmatrix}
+        0 & -B_x & -B_y & -B_z \\
+        B_x & 0 & E_z/c & -E_y/c \\
+        B_y & -E_z/c & 0 & E_x/c \\
+        B_z & E_y/c & -E_x/c & 0
+    \end{pmatrix}.
+    \label{eq:Fdual_matrix}
+\end{equation}
+Bajando índices con $\eta$ se obtiene $\tilde{F}_{0i} = -\tilde{F}^{0i} = +B_i$ y $\tilde{F}_{ij} = +\tilde{F}^{ij} = +\varepsilon_{ijk}E_k/c$. Se advierte además la simetría de dualidad electromagnética: la sustitución $(\vE/c,\,\vB)\mapsto(\vB,\,-\vE/c)$ mapea $F^{\alpha\beta}\mapsto \tilde{F}^{\alpha\beta}$.
+
+\textbf{(3)} El producto $\epsilon^{\alpha\beta\gamma\delta}\epsilon_{\alpha\beta\mu\nu}$ solo es no nulo cuando $\{\gamma,\delta\}=\{\mu,\nu\}$ con $\gamma\neq\delta$. Si $(\gamma,\delta)=(\mu,\nu)$, existen exactamente $2! = 2$ pares ordenados $(\alpha,\beta)$ complementarios; para cada uno, $(\alpha,\beta,\gamma,\delta)$ tiene la misma paridad en ambos factores, por lo que su producto vale $\epsilon^{0123}\epsilon_{0123} = (+1)(-1) = -1$, sumando $-2$. Si $(\gamma,\delta)=(\nu,\mu)$, la permutación adicional invierte el signo y suma $+2$. Esto establece \eqref{eq:lc_contraction}.
+
+\textbf{(4)} Usando $\tilde{F}_{\gamma\delta} = \eta_{\gamma\mu}\eta_{\delta\nu}\frac{1}{2}\epsilon^{\mu\nu\rho\sigma}\eta_{\rho\lambda}\eta_{\sigma\tau}F^{\lambda\tau} = \frac{1}{2}\epsilon_{\gamma\delta\lambda\tau}F^{\lambda\tau}$ y aplicando \eqref{eq:lc_contraction} (observando que $\epsilon^{\alpha\beta\gamma\delta} = \epsilon^{\gamma\delta\alpha\beta}$ por ser 4 permutaciones elementales, par):
+\[
+    \tilde{\tilde{F}}^{\alpha\beta}
+    = \frac{1}{4}\epsilon^{\gamma\delta\alpha\beta}\epsilon_{\gamma\delta\lambda\tau}F^{\lambda\tau}
+    = \frac{1}{4}\bigl[-2(\delta^\alpha_\lambda\delta^\beta_\tau - \delta^\alpha_\tau\delta^\beta_\lambda)\bigr]F^{\lambda\tau}
+    = -\frac{1}{2}(F^{\alpha\beta}-F^{\beta\alpha})
+    = -F^{\alpha\beta}.
+\]
+La iteración de la regla de dualidad $(\vE/c,\vB)\mapsto(\vB,-\vE/c)\mapsto(-\vE/c,-\vB)$ corrobora el signo menos, propio de la signatura lorentziana ($-1$ frente a $+1$ en $\mathbb{R}^4$ euclidiano).
+\end{proof}
+
+\section{Puente entre Convenciones de Signatura y Unidades}
+Para facilitar la interoperabilidad con la literatura clásica \cite{jackson1999,landau1975,griffiths2013,mtw1973}, la Tabla~\ref{tab:conventions_bridge} sintetiza las reglas exactas de traducción paramétrica.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Equivalencia exacta entre convenciones métricas y de unidades.}
+    \label{tab:conventions_bridge}
+    \small
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{@{}lccc@{}}
+        \toprule
+        \textbf{Magnitud / Ecuación} & \textbf{SI, $(+,-,-,-)$ (TATTO-06)} & \textbf{Naturales ($c=\muzero=\epszero=1$)} & \textbf{SI, $(-,+,+,+)$} \\
+        \midrule
+        Métrica $\etam$ & $\diag(+1,-1,-1,-1)$ & $\diag(+1,-1,-1,-1)$ & $\diag(-1,+1,+1,+1)$ \\
+        Cuadripotencial $\Alow$ & $(\phi/c,\,-\vA)$ & $(\phi,\,-\vA)$ & $(-\phi/c,\,\vA)$ \\
+        $F_{0i},\, F_{ij}$ ($F=\extd A$) & $+E_i/c,\; -\varepsilon_{ijk}B_k$ & $+E_i,\; -\varepsilon_{ijk}B_k$ & $-E_i/c,\; +\varepsilon_{ijk}B_k$ \\
+        $F^{0i},\, F^{ij}$ & $-E_i/c,\; -\varepsilon_{ijk}B_k$ & $-E_i,\; -\varepsilon_{ijk}B_k$ & $+E_i/c,\; +\varepsilon_{ijk}B_k$ \\
+        Ec. inhomogénea & $\partial_\alpha F^{\alpha\beta} = \muzero J^\beta$ & $\partial_\alpha F^{\alpha\beta} = J^\beta$ & $\partial_\alpha F^{\alpha\beta} = -\muzero J^\beta$ \\
+        Ec. homogénea & $\partial_\alpha\tilde{F}^{\alpha\beta} = 0$ & $\partial_\alpha\tilde{F}^{\alpha\beta} = 0$ & $\partial_\alpha\tilde{F}^{\alpha\beta} = 0$ \\
+        Invariante $\InvOne$ & $E^2/c^2 - B^2$ & $E^2 - B^2$ & $E^2/c^2 - B^2$ \\
+        \bottomrule
+    \end{tabular}}
+    \par\smallskip\footnotesize\raggedright
+    \textit{Nota:} En la columna $(-,+,+,+)$, si se redefine $F_{\mu\nu} \equiv \partial_\nu A_\mu - \partial_\mu A_\nu$, se invierte el signo de $F^{\alpha\beta}$ y se recupera $+\muzero J^\beta$ (convención de \cite{mtw1973} en unidades geometrizadas). En Landau--Lifshitz \cite{landau1975} se usa $(+,-,-,-)$ en unidades gaussianas contrayendo el segundo índice ($\partial_k F^{ik} = -\frac{4\pi}{c}J^i$).
+\end{table}

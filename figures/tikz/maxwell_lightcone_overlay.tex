@@ -1,0 +1,21 @@
+% =============================================================================
+% TATTO-06C — PRUEBA DE REGISTRO 1:1 (SUPERPOSICION TRANSPARENTE)
+% Ambos PDFs fuente comparten exactamente el mismo MediaBox (22.0 x 16.0 cm).
+% outer sep=0 exacto en ambos nodos -> traslacion XObject 0.000 pt.
+% Compilacion: lualatex -output-directory=figures/tikz figures/tikz/maxwell_lightcone_overlay.tex
+% =============================================================================
+\documentclass[border=0pt]{standalone}
+
+\usepackage{graphicx}
+\usepackage{tikz}
+
+\begin{document}
+\begin{tikzpicture}
+    \node[anchor=south west, inner sep=0, outer sep=0] at (0,0)
+        {\includegraphics{maxwell_lightcone_clean.pdf}};
+    \node[anchor=south west, inner sep=0, outer sep=0] at (0,0)
+        {\includegraphics{maxwell_lightcone_math_clean.pdf}};
+    \pgfresetboundingbox
+    \path[use as bounding box] (0,0) rectangle (22,16);
+\end{tikzpicture}
+\end{document}

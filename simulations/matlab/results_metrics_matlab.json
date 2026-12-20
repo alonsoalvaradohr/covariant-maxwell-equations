@@ -1,0 +1,110 @@
+{
+  "metadata": {
+    "project": "TATTO-06",
+    "engine": "MATLAB 26.2.0.3386108 (R2026b)",
+    "signature": "(+1, -1, -1, -1)"
+  },
+  "levi_civita_contraction_err": 0,
+  "test1_expansion_2_to_4": {
+    "plane_wave": {
+      "gauss_electric_rel_err": 3.5009574071278756E-17,
+      "ampere_maxwell_rel_err": 9.9537236690531278E-17,
+      "gauss_magnetic_rel_err": 0,
+      "faraday_rel_err": 8.9126069742564018E-17,
+      "double_dual_rel_err": 0,
+      "matrix_bijection_rel_err": 0,
+      "exterior_dF_rel_err": 4.9768618345265639E-17,
+      "exterior_dstarF_rel_err": 0,
+      "charge_conservation_rel_err": 1.3250424595312788E-16
+    },
+    "sourced_gaussian": {
+      "gauss_electric_rel_err": 3.9814894676212511E-16,
+      "ampere_maxwell_rel_err": 1.4930585503579692E-16,
+      "gauss_magnetic_rel_err": 4.9768618345265639E-17,
+      "faraday_rel_err": 8.9126069742564E-17,
+      "double_dual_rel_err": 0,
+      "matrix_bijection_rel_err": 9.5708881433203156E-18,
+      "exterior_dF_rel_err": 4.9768618345265639E-17,
+      "exterior_dstarF_rel_err": 9.9537236690531278E-17,
+      "charge_conservation_rel_err": 3.0732121828201528E-16
+    },
+    "oblique_superposition": {
+      "gauss_electric_rel_err": 9.9537236690531278E-17,
+      "ampere_maxwell_rel_err": 2.9861171007159383E-16,
+      "gauss_magnetic_rel_err": 9.9537236690531278E-17,
+      "faraday_rel_err": 8.9126069742564018E-17,
+      "double_dual_rel_err": 0,
+      "matrix_bijection_rel_err": 0,
+      "exterior_dF_rel_err": 9.9537236690531278E-17,
+      "exterior_dstarF_rel_err": 4.9768618345265639E-17,
+      "charge_conservation_rel_err": 1.0796642262847459E-16
+    }
+  },
+  "test2_gauge_and_lorenz": {
+    "lorenz_condition_rel_err": 1.5313421029312505E-16,
+    "wave_equation_rel_err": 1.7419016420842972E-16,
+    "gauge_invariance_F_rel_err": 1.1485065771984379E-16
+  },
+  "test3_lorentz_boosts": {
+    "I1_ref_T2": -0.32286324739350897,
+    "I2_ref_T2": 0.17322233108177554,
+    "max_metric_err": 8.8817841970012523E-16,
+    "max_I1_rel_err": 1.056098002021552E-16,
+    "max_I2_rel_err": 2.64024500505388E-17,
+    "max_covariant_eq_err": 4.220477223177219E-16
+  },
+  "test4_fdtd_yee": {
+    "courant_0p5": {
+      "courant": 0.5,
+      "n_cells": 400,
+      "n_steps": 800,
+      "max_abs_energy_rel_drift": 1.3952624660472831E-8,
+      "final_l2_rel_err": 0.0029353440268828214,
+      "measured_impedance_ohm": 376.9119886823774,
+      "theoretical_Z0_ohm": 376.73031346177066,
+      "impedance_rel_err": 0.0004822421082533108,
+      "max_I1_rms_norm": 0.00019048640942879487,
+      "I2_exact_zero": 0,
+      "yee_dispersion_vphase_rel_err": 0.00012337766403455058,
+      "fft_mode4_vphase_rel_err": 0.00012338269659423488
+    },
+    "courant_1p0": {
+      "courant": 1,
+      "n_cells": 400,
+      "n_steps": 400,
+      "max_abs_energy_rel_drift": 5.0063534158865664E-16,
+      "final_l2_rel_err": 3.7636270876010673E-8,
+      "measured_impedance_ohm": 377.02100037434235,
+      "theoretical_Z0_ohm": 376.73031346177066,
+      "impedance_rel_err": 0.00077160478513281256,
+      "max_I1_rms_norm": 0.00030357064514011171,
+      "I2_exact_zero": 0,
+      "yee_dispersion_vphase_rel_err": 0,
+      "fft_mode4_vphase_rel_err": 6.289716690504667E-10
+    }
+  },
+  "cross_check_python_vs_matlab": {
+    "I1_ref_rel_diff": 2.64024500505388E-17,
+    "I2_ref_rel_diff": 0,
+    "boost_E_prime_max_diff": 0,
+    "boost_B_prime_max_diff": 1.1102230246251565E-16,
+    "fdtd_S05_l2_diff": 9.0205620750793969E-17,
+    "fdtd_S10_l2_diff": 6.8323113511075257E-16,
+    "fdtd_S05_Z_diff": 1.2070964887367364E-15,
+    "fdtd_S10_Z_diff": 8.6004337332412639E-15,
+    "fdtd_S05_fft_diff": 0,
+    "fdtd_S10_fft_diff": 1.9881969408314839E-16,
+    "max_tensor_lorentz_diff": 1.1102230246251565E-16,
+    "max_fdtd_diff": 8.6004337332412639E-15
+  },
+  "summary_max_residuals": {
+    "max_test1_2_to_4": 3.9814894676212511E-16,
+    "max_double_dual": 0,
+    "max_matrix_bijection": 9.5708881433203156E-18,
+    "max_exterior_dF": 9.9537236690531278E-17,
+    "max_exterior_dstarF": 9.9537236690531278E-17,
+    "max_charge_conservation": 3.0732121828201528E-16,
+    "max_test2_gauge": 1.7419016420842972E-16,
+    "max_test3_lorentz": 4.220477223177219E-16
+  }
+}

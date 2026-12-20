@@ -1,0 +1,165 @@
+{
+  "metadata": {
+    "project": "TATTO-06",
+    "engine": "Python (NumPy/Jet2 + Yee 1D FDTD)",
+    "signature": "(+1, -1, -1, -1)",
+    "epsilon_0123_up": 1,
+    "epsilon_0123_low": -1,
+    "c_m_per_s": 299792458.0,
+    "mu0_H_per_m": 1.2566370614359173e-06,
+    "eps0_F_per_m": 8.854187817620389e-12,
+    "Z0_ohm": 376.73031346177066,
+    "B0_ref_T": 1.45,
+    "L_ref_m": 1.3,
+    "boost_axis_unit": [
+      0.48,
+      -0.64,
+      0.6
+    ]
+  },
+  "levi_civita_contraction_err": 0.0,
+  "test1_expansion_2_to_4": {
+    "plane_wave": {
+      "gauss_electric_rel_err": 4.797431221373235e-17,
+      "ampere_maxwell_rel_err": 9.953723669053128e-17,
+      "gauss_magnetic_rel_err": 9.953723669053128e-17,
+      "faraday_rel_err": 8.912606974256402e-17,
+      "double_dual_rel_err": 0.0,
+      "matrix_bijection_rel_err": 3.828355257328126e-17,
+      "exterior_dF_rel_err": 9.953723669053128e-17,
+      "exterior_dstarF_rel_err": 0.0,
+      "charge_conservation_rel_err": 6.870590530902928e-17,
+      "mu0_J_norm_over_scale": 2.0604824082755745e-16
+    },
+    "sourced_gaussian": {
+      "gauss_electric_rel_err": 3.981489467621251e-16,
+      "ampere_maxwell_rel_err": 9.953723669053128e-17,
+      "gauss_magnetic_rel_err": 4.976861834526564e-17,
+      "faraday_rel_err": 6.6844552306923e-17,
+      "double_dual_rel_err": 0.0,
+      "matrix_bijection_rel_err": 0.0,
+      "exterior_dF_rel_err": 4.976861834526564e-17,
+      "exterior_dstarF_rel_err": 9.953723669053128e-17,
+      "charge_conservation_rel_err": 3.558456211686493e-16,
+      "mu0_J_norm_over_scale": 1.8872056095075993
+    },
+    "oblique_superposition": {
+      "gauss_electric_rel_err": 9.953723669053128e-17,
+      "ampere_maxwell_rel_err": 1.9907447338106256e-16,
+      "gauss_magnetic_rel_err": 4.976861834526564e-17,
+      "faraday_rel_err": 1.7825213948512804e-16,
+      "double_dual_rel_err": 0.0,
+      "matrix_bijection_rel_err": 0.0,
+      "exterior_dF_rel_err": 4.976861834526564e-17,
+      "exterior_dstarF_rel_err": 0.0,
+      "charge_conservation_rel_err": 8.83361639687519e-17,
+      "mu0_J_norm_over_scale": 0.3270121086375919
+    }
+  },
+  "test2_gauge_and_lorenz": {
+    "lorenz_condition_rel_err": 3.828355257328126e-17,
+    "wave_equation_rel_err": 1.8663231879474613e-16,
+    "gauge_invariance_F_rel_err": 1.5313421029312505e-16
+  },
+  "test3_lorentz_boosts": {
+    "reference_point_m": [
+      0.546,
+      -0.403,
+      0.754,
+      0.35100000000000003
+    ],
+    "I1_ref_T2": -0.322863247393509,
+    "I2_ref_T2": 0.17322233108177554,
+    "plane_wave_I1_norm": 2.64024500505388e-17,
+    "plane_wave_I2_norm": 2.5164835204419795e-17,
+    "boosts": [
+      {
+        "beta": 0.3,
+        "gamma": 1.0482848367219182,
+        "metric_orthogonality_err": 2.220446049250313e-16,
+        "I1_rel_err": 5.28049001010776e-17,
+        "I2_rel_err": 1.32012250252694e-17,
+        "covariant_inhom_rel_err": 2.9015780909343377e-16,
+        "covariant_hom_rel_err": 5.2755965289715225e-17,
+        "E_prime_over_cB0": 0.28010188923307605,
+        "B_prime_over_B0": 0.48168315359112207
+      },
+      {
+        "beta": 0.7,
+        "gamma": 1.4002800840280099,
+        "metric_orthogonality_err": 2.220446049250313e-16,
+        "I1_rel_err": 5.28049001010776e-17,
+        "I2_rel_err": 0.0,
+        "covariant_inhom_rel_err": 2.853127462411491e-16,
+        "covariant_hom_rel_err": 2.0379481874367794e-16,
+        "E_prime_over_cB0": 0.2069497023873035,
+        "B_prime_over_B0": 0.4431588557388237
+      },
+      {
+        "beta": 0.95,
+        "gamma": 3.202563076101742,
+        "metric_orthogonality_err": 8.881784197001252e-16,
+        "I1_rel_err": 1.056098002021552e-16,
+        "I2_rel_err": 6.6006125126347e-17,
+        "covariant_inhom_rel_err": 1.8912656493535313e-15,
+        "covariant_hom_rel_err": 6.546688786223762e-16,
+        "E_prime_over_cB0": 0.3117789931730456,
+        "B_prime_over_B0": 0.5007671441753624
+      }
+    ],
+    "max_metric_err": 8.881784197001252e-16,
+    "max_I1_rel_err": 1.056098002021552e-16,
+    "max_I2_rel_err": 6.6006125126347e-17,
+    "max_covariant_eq_err": 1.8912656493535313e-15
+  },
+  "test4_fdtd_yee": {
+    "courant_0p5": {
+      "courant": 0.5,
+      "n_cells": 400,
+      "n_steps": 800,
+      "L_domain_m": 10.0,
+      "dz_m": 0.025,
+      "dt_s": 4.169551189976901e-11,
+      "B0_T": 1e-06,
+      "E0_V_per_m": 299.792458,
+      "max_abs_energy_rel_drift": 1.3952624660472832e-08,
+      "final_l2_rel_err": 0.002935344026882731,
+      "measured_impedance_ohm": 376.91198868237694,
+      "theoretical_Z0_ohm": 376.73031346177066,
+      "impedance_rel_err": 0.0004822421082521037,
+      "max_I1_rms_norm": 0.00019048640942869008,
+      "I2_exact_zero": 0.0,
+      "yee_dispersion_vphase_rel_err": 0.00012337766403455058,
+      "fft_mode4_vphase_rel_err": 0.00012338269659423488
+    },
+    "courant_1p0": {
+      "courant": 1.0,
+      "n_cells": 400,
+      "n_steps": 400,
+      "L_domain_m": 10.0,
+      "dz_m": 0.025,
+      "dt_s": 8.339102379953802e-11,
+      "B0_T": 1e-06,
+      "E0_V_per_m": 299.792458,
+      "max_abs_energy_rel_drift": 3.3375689439243766e-16,
+      "final_l2_rel_err": 3.763627155924181e-08,
+      "measured_impedance_ohm": 377.0210003743456,
+      "theoretical_Z0_ohm": 376.73031346177066,
+      "impedance_rel_err": 0.000771604785141413,
+      "max_I1_rms_norm": 0.0003035706451401631,
+      "I2_exact_zero": 0.0,
+      "yee_dispersion_vphase_rel_err": 0.0,
+      "fft_mode4_vphase_rel_err": 6.289718678701608e-10
+    }
+  },
+  "summary_max_residuals": {
+    "max_test1_2_to_4": 3.981489467621251e-16,
+    "max_double_dual": 0.0,
+    "max_matrix_bijection": 3.828355257328126e-17,
+    "max_exterior_dF": 9.953723669053128e-17,
+    "max_exterior_dstarF": 9.953723669053128e-17,
+    "max_charge_conservation": 3.558456211686493e-16,
+    "max_test2_gauge": 1.8663231879474613e-16,
+    "max_test3_lorentz": 1.8912656493535313e-15
+  }
+}

@@ -1,0 +1,104 @@
+% =============================================================================
+% TATTO-06 — CAPÍTULO 4 (BODY): VALIDACIÓN COMPUTACIONAL CRUZADA
+% =============================================================================
+\chapter[Validación Cruzada (Python y MATLAB)]{Validación Tensorial, de Lorentz y FDTD Cruzada (Python y MATLAB)}
+\label{ch:numerical_validation}
+
+\section{Metodología de Verificación y Álgebra de Jets de Orden 2}
+Con el fin de verificar computacionalmente cada teorema, signo, índice y constante física con precisión de máquina (sin errores de truncamiento por diferencias finitas), se implementaron dos gemelos digitales independientes:
+\begin{enumerate}
+    \item \textbf{Python} (\texttt{verify\_\allowbreak covariant\_\allowbreak maxwell.py}, en \texttt{simulations/\allowbreak python/}, bibliotecas \texttt{NumPy} y \texttt{Matplotlib}, ejecutado bajo \texttt{python -W error}), que emplea una clase \texttt{Jet2} en $\mathbb{R}^4$ (compatible con números complejos para extraer derivadas de orden $3$ mediante \emph{complex-step}) y exporta \texttt{results\_\allowbreak metrics.json}.
+    \item \textbf{MATLAB R2026b núcleo} (\texttt{verify\_\allowbreak covariant\_\allowbreak maxwell.m}, en \texttt{simulations/\allowbreak matlab/}, sin dependencia de \emph{toolboxes}), que lee \texttt{results\_\allowbreak metrics.json}, replica de manera autónoma las cuatro baterías de pruebas, audita la discrepancia cruzada entre motores y exporta \texttt{results\_\allowbreak metrics\_\allowbreak matlab.json}.
+\end{enumerate}
+
+Los parámetros de referencia en unidades SI son $c = \SI{299792458}{\meter\per\second}$, $\muzero = 4\pi\times 10^{-7}\,\si{\henry\per\meter}$, $\epszero = (\muzero c^2)^{-1} = \SI{8.85418782e-12}{\farad\per\meter}$, $\Zzero = \muzero c = \SI{376.730313}{\ohm}$, amplitud $B_0 = \SI{1.45}{\tesla}$ y escala espacial $L = \SI{1.3}{\meter}$, evaluados sobre tres eventos espacio-temporales no triviales en $\Minkowski$. Todas las métricas reportadas en las tablas siguientes provienen 1:1 de las salidas JSON reales. Como nota metodológica, debido a la disponibilidad de paquetes en el entorno local se empleó diferenciación automática exacta \texttt{Jet2} junto con \emph{complex-step} (en lugar de \texttt{SymPy}), evitando cualquier error de truncamiento por diferencias finitas.
+
+\section{Pruebas 1 y 2: Equivalencia \texorpdfstring{$2 \leftrightarrow 4$}{2 <-> 4}, Formas Exteriores, Conservación y Calibre}
+Se ensayaron tres familias analíticas suaves de cuadripotencial $A^\mu(x)$: (i) una \emph{onda plana monocromática} en vacío ($\muzero\|\Jup\|/(B_0/L) = \num{2.060e-16}$), (ii) un \emph{paquete gaussiano con fuentes} ($\muzero\|\Jup\|/(B_0/L) = \num{1.887}$), y (iii) una \emph{superposición oblicua} de dos ondas no colineales más un modo cuasiestático con fuente ($\muzero\|\Jup\|/(B_0/L) = \num{0.327}$). Conviene precisar el alcance de cada familia en la Prueba~1: en las dos familias con fuentes se verifica la equivalencia algebraica exacta $2\leftrightarrow 4$ (definiendo la fuente compatible mediante $\Jup \equiv \frac{1}{\muzero}\partial_\alpha F^{\alpha\beta}$ a partir de $A^\mu$), mientras que \texttt{plane\_\allowbreak wave} valida además una solución libre en vacío independiente de dicha definición. Asimismo, se construyó explícitamente un campo con fuentes en calibre de Lorenz ($\partial_\alpha A^\alpha = 0$) perturbado por una función suave de calibre $\chi(x)$. La contracción de Levi-Civita \eqref{eq:lc_contraction} arrojó error exactamente nulo ($0.0$) en ambos motores.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Residuos relativos máximos en la Prueba 1 (equivalencia $2\leftrightarrow 4$, doble dual, biyección matricial, formas exteriores y conservación de carga) sobre los tres eventos espacio-temporales.}
+    \label{tab:test1_residuals}
+    \scriptsize
+    \setlength{\tabcolsep}{4.2pt}
+    \begin{tabular}{@{}lcccccc@{}}
+        \toprule
+        & \multicolumn{2}{c}{\textbf{Onda plana}} & \multicolumn{2}{c}{\textbf{Gaussiana c/ fuentes}} & \multicolumn{2}{c}{\textbf{Superp. oblicua}} \\
+        \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+        \textbf{Identidad verificada} & \textbf{Python} & \textbf{MATLAB} & \textbf{Python} & \textbf{MATLAB} & \textbf{Python} & \textbf{MATLAB} \\
+        \midrule
+        Gauss eléctrica ($\beta=0$) & \num{4.797e-17} & \num{3.501e-17} & \num{3.981e-16} & \num{3.981e-16} & \num{9.954e-17} & \num{9.954e-17} \\
+        Ampère--Maxwell ($\beta=i$) & \num{9.954e-17} & \num{9.954e-17} & \num{9.954e-17} & \num{1.493e-16} & \num{1.991e-16} & \num{2.986e-16} \\
+        Gauss magnética ($\beta=0$) & \num{9.954e-17} & \num{0.000e+00} & \num{4.977e-17} & \num{4.977e-17} & \num{4.977e-17} & \num{9.954e-17} \\
+        Faraday--Lenz ($\beta=i$)   & \num{8.913e-17} & \num{8.913e-17} & \num{6.684e-17} & \num{8.913e-17} & \num{1.783e-16} & \num{8.913e-17} \\
+        Doble dual ($\tilde{\tilde{F}}+F=0$) & \num{0.000e+00} & \num{0.000e+00} & \num{0.000e+00} & \num{0.000e+00} & \num{0.000e+00} & \num{0.000e+00} \\
+        Biyección matricial $F,\tilde{F}$ & \num{3.828e-17} & \num{0.000e+00} & \num{0.000e+00} & \num{9.571e-18} & \num{0.000e+00} & \num{0.000e+00} \\
+        Forma $\extd F = 0$         & \num{9.954e-17} & \num{4.977e-17} & \num{4.977e-17} & \num{4.977e-17} & \num{4.977e-17} & \num{9.954e-17} \\
+        Forma $\extd\hodge F + \muzero\hodge J\flatop = 0$ & \num{0.000e+00} & \num{0.000e+00} & \num{9.954e-17} & \num{9.954e-17} & \num{0.000e+00} & \num{4.977e-17} \\
+        Conservación $\partial_\beta J^\beta = 0$ & \num{6.871e-17} & \num{1.325e-16} & \num{3.558e-16} & \num{3.073e-16} & \num{8.834e-17} & \num{1.080e-16} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Los resultados de la Prueba 2 (Teorema~\ref{thm:poincare_gauge_wave}) confirman idéntica precisión de máquina: condición de Lorenz $|\partial_\alpha A^\alpha|/B_0 = \num{3.828e-17}$ (Python) y $\num{1.531e-16}$ (MATLAB); ecuación de onda $\|\dAlembert A^\beta - \muzero J^\beta\|_\infty/(B_0/L) = \num{1.866e-16}$ (Python) y $\num{1.742e-16}$ (MATLAB); invariancia de calibre $\|F'_{\mu\nu}-F_{\mu\nu}\|_\infty/B_0 = \num{1.531e-16}$ (Python) y $\num{1.149e-16}$ (MATLAB).
+
+\section{Prueba 3: Covarianza e Invariantes bajo Boosts 3D de Lorentz}
+Se aplicaron boosts generales $\Lambda^\mu{}_\nu(\beta\hat{\mathbf{n}})$ a lo largo del eje unitario oblicuo $\hat{\mathbf{n}} = (0.48,\,-0.64,\,0.60)$ sobre el evento de referencia $x_0 = (0.546,\,-0.403,\,0.754,\,0.351)\,\si{\meter}$ de la familia gaussiana con fuentes, donde $\InvOne = \SI{-0.32286325}{\tesla\squared}$ e $\InvTwo = \SI{0.17322233}{\tesla\squared}$. Para la onda plana pura, ambos invariantes se anularon hasta $|\InvOne|/B_0^2 = \num{2.640e-17}$ y $|\InvTwo|/B_0^2 = \num{2.516e-17}$.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Verificación de boosts 3D de Lorentz (Python) y resumen máximo comparado con MATLAB.}
+    \label{tab:test3_lorentz}
+    \smallskip
+    \scriptsize
+    \begin{tabular}{@{}cccccc@{}}
+        \toprule
+        $\beta$ & $\gamma$ & $\|\Lambda^{\mathsf{T}}\eta\Lambda-\eta\|_\infty$ & $|\InvOne'-\InvOne|/B_0^2$ & $|\InvTwo'-\InvTwo|/B_0^2$ & Res. máx. ec. primadas \\
+        \midrule
+        $0.30$ & $1.048285$ & \num{2.220e-16} & \num{5.280e-17} & \num{1.320e-17} & \num{2.902e-16} \\
+        $0.70$ & $1.400280$ & \num{2.220e-16} & \num{5.280e-17} & \num{0.000e+00} & \num{2.853e-16} \\
+        $0.95$ & $3.202563$ & \num{8.882e-16} & \num{1.056e-16} & \num{6.601e-17} & \num{1.891e-15} \\
+        \midrule
+        \textbf{Máx. MATLAB} & --- & \num{8.882e-16} & \num{1.056e-16} & \num{2.640e-17} & \num{4.220e-16} \\
+        \bottomrule
+    \end{tabular}
+    \par\smallskip\footnotesize\raggedright
+    \textit{Discrepancia cruzada Python vs. MATLAB:} $\max\bigl(|\Delta\InvOne|/B_0^2,\,|\Delta\InvTwo|/B_0^2,\,|\Delta\|\vE'\||/(cB_0),\,|\Delta\|\vB'\||/B_0\bigr) = \num{1.110e-16}$ (un único ulp en coma flotante IEEE~754 de 64 bits; normalizadores $B_0^2,\,B_0^2,\,cB_0,\,B_0$ respectivamente).
+\end{table}
+
+\section{Prueba 4: Propagación Numérica FDTD (Red Escalonada de Yee 1D)}
+Se resolvió el sistema en vacío derivado de las componentes $\beta=1$ (Faraday: $\partial_t B_x = \partial_z E_y$) y $\beta=2$ (Ampère--Maxwell: $\partial_t E_y = c^2\partial_z B_x$) sobre un dominio periódico $L_{\mathrm{dom}} = \SI{10.0}{\meter}$ ($N = 400$ celdas, $\Delta z = \SI{0.025}{\meter}$) para un pulso gaussiano viajero hacia $+z$ ($B_0 = \SI{1.0}{\micro\tesla}$, $E_0 = cB_0 = \SI{299.792458}{\volt\per\meter}$, $z_0 = 0.25 L_{\mathrm{dom}}$, $\sigma = 0.045 L_{\mathrm{dom}}$).
+
+\begin{table}[htbp]
+    \centering
+    \caption{Métricas FDTD (Yee 1D) tras un periodo completo ($ct/L_{\mathrm{dom}} = 1.0$) para $S = 0.5$ y $S = 1.0$.}
+    \label{tab:test4_fdtd}
+    \smallskip
+    \scriptsize
+    \begin{tabular}{@{}lcccc@{}}
+        \toprule
+        & \multicolumn{2}{c}{\textbf{Courant $S = 0.5$ ($800$ pasos)}} & \multicolumn{2}{c}{\textbf{Courant $S = 1.0$ ($400$ pasos)}} \\
+        \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+        \textbf{Métrica física / numérica} & \textbf{Python} & \textbf{MATLAB} & \textbf{Python} & \textbf{MATLAB} \\
+        \midrule
+        Error relativo $L^2$ tras $1$ periodo & \num{2.935e-03} & \num{2.935e-03} & \num{3.764e-08} & \num{3.764e-08} \\
+        Deriva energética $|\Delta U_{\mathrm{Yee}}|/U_0$ & \num{1.395e-08} & \num{1.395e-08} & \num{3.338e-16} & \num{5.006e-16} \\
+        Impedancia medida $Z_{\mathrm{med}}$ [\si{\ohm}] & $376.9120$ & $376.9120$ & $377.0210$ & $377.0210$ \\
+        Error relativo $|Z_{\mathrm{med}}-\Zzero|/\Zzero$ & \num{4.822e-04} & \num{4.822e-04} & \num{7.716e-04} & \num{7.716e-04} \\
+        Invariante $\mathrm{RMS}(\InvOne/B_0^2)$ & \num{1.905e-04} & \num{1.905e-04} & \num{3.036e-04} & \num{3.036e-04} \\
+        Dispersión teórica $|v_{\varphi,\mathrm{Yee}}/c - 1|$ (modo 4) & \num{1.234e-04} & \num{1.234e-04} & \num{0.000e+00} & \num{0.000e+00} \\
+        Dispersión medida FFT $|\omega_{\mathrm{FFT},4}/(ck_4) - 1|$ & \num{1.234e-04} & \num{1.234e-04} & \num{6.290e-10} & \num{6.290e-10} \\
+        Invariante $\InvTwo$ (polarización ortogonal) & $0$ & $0$ & $0$ & $0$ \\
+        \bottomrule
+    \end{tabular}
+    \par\smallskip\footnotesize\raggedright
+    \textit{Discrepancia cruzada Python vs. MATLAB (FDTD):} $\num{8.600e-15}$ máximo global ($0$ en FFT $S=0.5$; $\num{1.988e-16}$ en FFT $S=1.0$). La frecuencia $\omega_{\mathrm{FFT},4}$ se extrae directamente del campo simulado $E_y(z,t)$ mediante FFT espacial (modo $m=4$) seguida de FFT temporal con ventana de Hann, \emph{zero-padding} ($N_{\mathrm{FFT}}=65536$) e interpolación log-parabólica del pico. En $S=1.0$ («paso mágico» de Yee), la energía escalonada se conserva hasta precisión de máquina ($\sim 10^{-16}$) y la dispersión es nula; el pequeño error $L^2 = \num{3.764e-08}$ obedece únicamente a la cola gaussiana en el borde periódico ($z_0/\sigma \approx 5.56$), mientras que el residuo de $\sim 10^{-4}$ en $Z_{\mathrm{med}}$ y $\mathrm{RMS}(\InvOne/B_0^2)$ refleja la interpolación temporal/espacial de segundo orden al colocar $B_x^{n\pm 1/2}$ sobre los nodos $(z_i,t^n)$ de $E_y$.
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.98\textwidth]{figures/validation_covariant_maxwell.png}
+    \caption{Resumen gráfico monocromático de la validación computacional: (a) residuos relativos logarítmicos de las Pruebas 1--3 frente al umbral $10^{-13}$ (piso $10^{-16}$ para ceros exactos); (b) mezcla relativista de $\|\vE'\|/(cB_0)$ y $\|\vB'\|/B_0$ junto con la constancia exacta de $\InvOne$ e $\InvTwo$ bajo boost 3D; (c) propagación FDTD (Yee 1D, $S=1.0$) en $ct/L_{\mathrm{dom}} = 0.00,\,0.35,\,0.70$ verificando $E_y = -cB_x$; (d) deriva energética escalonada de Yee (escala logarítmica) e interpolación escalonada de $\mathrm{RMS}(\InvOne/B_0^2)$.}
+    \label{fig:validation_results}
+\end{figure}

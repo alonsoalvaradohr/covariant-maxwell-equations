@@ -1,8 +1,8 @@
-# PLAN.md — Proyecto 06: Ecuaciones de James Clerk Maxwell en Forma Diferencial (Reducción en Dos Ecuaciones)
+# PLAN.md — Proyecto 06: Ecuaciones Covariantes de Maxwell (Reducción en Dos Ecuaciones)
 
-**Document ID:** PLAN-TATTO-06-INIT  
-**Dominio:** Física Matemática / Electromagnetismo  
-**Estado:** PHASE_1_SCAFFOLDED / AWAITING_DETAILED_SPEC
+**Document ID:** PLAN-TATTO-06-REV2  
+**Dominio:** Física Matemática / Electrodinámica Relativista  
+**Estado:** REMEDIATED / READY_FOR_REAUDIT_R2_AND_HITL
 
 ---
 
@@ -10,11 +10,12 @@
 
 | Compuerta | Fase | Entregables Clave | Estado |
 | :--- | :--- | :--- | :--- |
-| **Gate 0** | Especificación e I+D | GOAL.md detallado, PLAN.md táctico, KnowledgeBase/ | [PENDING] |
-| **Gate 1** | Preámbulos y Teoría | preamble/*.tex, base analítica en chapters/ | [PENDING] |
-| **Gate 2** | Síntesis Vectorial | Diagramas standalone en igures/tikz/ | [PENDING] |
-| **Gate 3** | Validación Computacional | Modelos ejecutables en simulations/ (python, matlab) | [PENDING] |
-| **Gate 4** | Integración y Auditoría | main.tex, main.pdf (ISO 32000-1), [FINAL_PASS] | [PENDING] |
+| **Gate 0** | Especificación e I+D | `GOAL.md`, `PLAN.md`, `KnowledgeBase/` (catálogo, teoría, estudio gráfico) | [DONE] |
+| **Gate 1** | Preámbulos y Teoría | `preamble/*.tex`, `chapters/01..03` (`wrapper` + `body`) con pruebas completas | [DONE] |
+| **Gate 2** | Síntesis Vectorial | `figures/tikz/master_covariant_maxwell.tex` -> `.pdf` (inspección PNG con zoom) | [DONE] |
+| **Gate 3** | Validación Computacional | `simulations/python/` y `simulations/matlab/` + JSON reales + FFT + figura 300 dpi | [DONE] |
+| **Gate 4** | Integración y Empaquetado | `main.tex` -> `main.pdf`, `appendices/A_digital_twins.tex` (ISO 32000-1), higiene | [DONE] |
+| **Gate 5** | Remediación Auditoría R1 | Cierre de `C1–C2`, `M1–M5` y `m1–m2`, purga total de temporales | [DONE] |
 
-## 2. Notas de Activación
-- Esperando directrices específicas del usuario sobre profundidad, notación preferida, variantes a incluir y estética objetivo del diagrama principal.
+## 2. Resumen de Verificación Externa
+- **Re-auditoría independiente Ronda 2 / HITL:** pendiente de ejecución tras cierre completo de los 2 hallazgos críticos (`C1–C2`), 5 medios (`M1–M5`) y 2 menores (`m1–m2`) sobre teoremas, lámina maestra, scripts Python/MATLAB, JSON, figura de validación y `main.pdf`.

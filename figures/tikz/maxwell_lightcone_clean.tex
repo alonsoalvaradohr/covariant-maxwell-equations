@@ -1,0 +1,743 @@
+% =============================================================================
+% TATTO-06B — CAPA VECTORIAL PURA: CONO DE LUZ DE MINKOWSKI (STIPPLING 3D)
+% Estandar: 100% monocromatico (negro puro), 0% texto, 0% rellenos grises.
+% Lienzo fisico fijo 1:1 (22.0 x 16.0 cm) registrado con la capa matematica.
+% Compilacion: lualatex -output-directory=figures/tikz figures/tikz/maxwell_lightcone_clean.tex
+% =============================================================================
+\documentclass[border=0pt]{standalone}
+
+\usepackage{xcolor}
+\usepackage{luacode}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, decorations.markings, calc}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+% -----------------------------------------------------------------------------
+% Motor Lua determinista de geometria 3D y punteado (dotwork / stippling)
+% Semilla fija: 1865 (A Dynamical Theory of the Electromagnetic Field, Maxwell)
+% Proyeccion ortografica exacta para el cono:
+%   u = X,   v = Z * cos(alpha) + Y * sin(alpha),   w = -Y * cos(alpha) + Z * sin(alpha)
+% Fuente de luz direccional 3D consistente (arriba-frente-derecha):
+%   L = normalize(+0.78, -0.52, +0.35)
+% -----------------------------------------------------------------------------
+\begin{luacode*}
+local math_sin, math_cos, math_sqrt, math_abs = math.sin, math.cos, math.sqrt, math.abs
+local math_pi, math_asin, math_floor, math_max, math_min = math.pi, math.asin, math.floor, math.max, math.min
+
+math.randomseed(1865)
+
+-- Parametros geometricos compartidos (cm)
+local OX, OY = 10.80, 7.30         -- Vertice P en pantalla
+local Hf, Rf = 3.55, 3.00          -- Cono futuro
+local Hp, Rp = 3.55, 3.00          -- Cono pasado
+local k = Rf / Hf                  -- Pendiente radial dR/dZ = 0.84507
+local sinA = 0.235                 -- Elevacion de camara alpha = 13.59 deg
+local cosA = math_sqrt(1.0 - sinA * sinA)
+local tanA = sinA / cosA
+local phi_sil = math_asin(k * tanA) -- Angulo exacto de tangencia (rad)
+
+-- Plano espacial Sigma_t en Z = Zs
+local Zs = 1.50
+local vs = OY + Zs * cosA          -- 8.758 cm (centro de la elipse de corte)
+local rs = k * Zs                  -- 1.2676 cm
+local bs = rs * sinA               -- 0.2979 cm
+
+local sig_y0, sig_y1 = 7.98, 9.54  -- Bordes frontal y trasero de Sigma_t
+local sig_dy = sig_y1 - sig_y0     -- 1.56 cm
+local sig_dx_skew = 2.00           -- Desplazamiento horizontal en profundidad
+local sig_slope = sig_dy / sig_dx_skew -- 0.780 (37.95 deg)
+local sig_x0L, sig_x0R = 6.20, 16.90
+local sig_x1L = sig_x0L + sig_dx_skew
+local sig_x1R = sig_x0R + sig_dx_skew
+
+-- Proyeccion 3D -> 2D
+local function proj(X, Y, Z)
+    return OX + X, OY + Z * cosA + Y * sinA
+end
+
+-- Iluminacion direccional 3D (superior-frontal-derecha)
+local Lx, Ly, Lz = 0.78, -0.52, 0.35
+local Llen = math_sqrt(Lx*Lx + Ly*Ly + Lz*Lz)
+Lx, Ly, Lz = Lx/Llen, Ly/Llen, Lz/Llen
+
+-- Vector de vista hacia la camara
+local Wx, Wy, Wz = 0.0, -cosA, sinA
+
+-- Linea de mundo timelike parametrica (s en [-0.93, 1.15])
+-- Estrictamente timelike: |dX/dZ| <= 0.38 < k = 0.845 en todo punto.
+local function worldline3D(s)
+    local Z = Hf * s
+    local X = 0.56 * s + 0.08 * s * s - 0.05 * math_sin(math_pi * s)
+    local Y = 0.08 * s
+    return X, Y, Z
+end
+
+local wl_pts = {}
+local n_wl = 240
+for i = 0, n_wl do
+    local s = -0.92 + (1.095 - (-0.92)) * (i / n_wl)
+    local X, Y, Z = worldline3D(s)
+    local u, v = proj(X, Y, Z)
+    wl_pts[#wl_pts + 1] = { s = s, u = u, v = v, Z = Z }
+end
+
+-- Distancia minima punto -> segmento
+local function dist_seg(px, py, x1, y1, x2, y2)
+    local dx, dy = x2 - x1, y2 - y1
+    local l2 = dx*dx + dy*dy
+    if l2 < 1e-12 then return math_sqrt((px-x1)^2 + (py-y1)^2) end
+    local t = ((px-x1)*dx + (py-y1)*dy) / l2
+    if t < 0 then t = 0 elseif t > 1 then t = 1 end
+    local qx, qy = x1 + t*dx, y1 + t*dy
+    return math_sqrt((px-qx)^2 + (py-qy)^2)
+end
+
+-- Distancia minima punto -> polilinea de la linea de mundo
+local function dist_worldline(u, v)
+    local dmin = 1e9
+    for i = 1, #wl_pts - 1 do
+        local a, b = wl_pts[i], wl_pts[i+1]
+        if math_abs(v - 0.5*(a.v + b.v)) < 0.35 then
+            local d = dist_seg(u, v, a.u, a.v, b.u, b.v)
+            if d < dmin then dmin = d end
+        end
+    end
+    return dmin
+end
+
+-- Eje x^2 en el pasado (exactamente paralelo a Sigma_t)
+local ax0_x, ax0_y = OX, 5.30
+local x2_s0, x2_s1 = -1.65, 2.85
+local x2_x0 = ax0_x + x2_s0
+local x2_y0 = ax0_y + x2_s0 * sig_slope
+local x2_x1 = ax0_x + x2_s1
+local x2_y1 = ax0_y + x2_s1 * sig_slope
+
+-- Canal de despeje transparente (SIN pintura blanca) alrededor de elementos lineales
+local function is_clear_of_features(u, v, extra_pad)
+    local pad = extra_pad or 0.0
+    -- Vertice P (esculpido nitido cerca del cuello)
+    if (u - OX)^2 + (v - OY)^2 < (0.155 + pad)^2 then return false end
+    -- Linea de mundo: banda que se estrecha suavemente cerca del vertice P
+    local wl_band = math_min(0.130, 0.068 + 0.062 * math_min(1.0, math_abs(v - OY) / 1.35))
+    if dist_worldline(u, v) < wl_band + pad then return false end
+    -- Eje vertical x^0 (franja muy sutil donde cruza detras/dentro)
+    if math_abs(u - OX) < 0.056 then
+        if v >= OY - Hp*cosA - Rp*sinA and v <= OY + Hf*cosA + Rf*sinA then
+            return false
+        end
+    end
+    -- Ejes x^1 y x^2 en el cono pasado
+    if v < OY then
+        if dist_seg(u, v, 6.20, ax0_y, 15.80, ax0_y) < 0.054 then return false end
+        if dist_seg(u, v, x2_x0, x2_y0, x2_x1, x2_y1) < 0.054 then return false end
+    end
+    -- Borde frontal de Sigma_t (corte limpio)
+    if u >= sig_x0L - 0.1 and u <= sig_x0R + 0.1 and math_abs(v - sig_y0) < 0.062 then
+        return false
+    end
+    -- Punto de puncion en Sigma_t
+    local px_s, py_s, pz_s = worldline3D(Zs / Hf)
+    local pu, pv = proj(px_s, py_s, pz_s)
+    if (u - pu)^2 + (v - pv)^2 < 0.115^2 then return false end
+    return true
+end
+
+-- Buckets de radio discreto (pt) para agrupamiento limpio en TikZ
+local radii = { 0.14, 0.18, 0.23, 0.28, 0.34, 0.40, 0.47, 0.54 }
+local buckets = {}
+for i = 1, #radii do buckets[i] = {} end
+
+local function add_dot(u, v, r_target)
+    local best = 1
+    local bd = 1e9
+    for i = 1, #radii do
+        local d = math_abs(radii[i] - r_target)
+        if d < bd then bd = d; best = i end
+    end
+    local b = buckets[best]
+    b[#b + 1] = string.format("(%.3f,%.3f)", u, v)
+end
+
+local function clamp(x, lo, hi)
+    if x < lo then return lo elseif x > hi then return hi else return x end
+end
+
+local function smoothstep(e0, e1, x)
+    local t = clamp((x - e0) / (e1 - e0), 0.0, 1.0)
+    return t * t * (3.0 - 2.0 * t)
+end
+
+-- Emite un punto de stippling si pasa la densidad/umbral tonal
+-- tone in [0, 1]: 0 = blanco puro, 1 = negro denso de grabado
+local function emit_stipple(u, v, tone, under_glass, extra_pad)
+    if tone <= 0.025 then return end
+    if not is_clear_of_features(u, v, extra_pad) then return end
+    -- Curva de probabilidad no lineal: preserva luces limpias y sombras aterciopeladas
+    local prob = clamp(tone ^ 0.92, 0.0, 0.97)
+    if math.random() < prob then
+        local r = 0.14 + 0.36 * (tone ^ 1.30) + (math.random() - 0.5) * 0.07
+        if under_glass then
+            r = r * 0.80
+        end
+        add_dot(u, v, clamp(r, 0.14, 0.53))
+    end
+end
+
+-- =============================================================================
+-- 1. PARED INTERIOR TRASERA DEL CONO FUTURO (CAVIDAD PROFUNDA)
+--    Polaridad opuesta a la cara exterior: izquierda iluminada, derecha oscura
+--    + oclusion ambiental hacia el fondo de la garganta.
+-- =============================================================================
+local fc_cy = OY + Hf * cosA
+local fc_ry = Rf * sinA
+
+local function inside_top_ellipse(u, v, shrink)
+    local dx = u - OX
+    local dy = v - fc_cy
+    local s = shrink or 0.996
+    return (dx*dx) / ((Rf*s)^2) + (dy*dy) / ((fc_ry*s)^2) <= 1.0
+end
+
+local n_z_in = 62
+for iz = 1, n_z_in do
+    local z = Hf * (0.28 + 0.72 * (iz / n_z_in))
+    local r = k * z
+    local phi_lo = -phi_sil + 0.015
+    local phi_hi = math_pi + phi_sil - 0.015
+    local arc_len = r * (phi_hi - phi_lo)
+    local n_phi = math_max(16, math_floor(arc_len / 0.095))
+    local phase = (iz % 2) * 0.5
+    local dz = Hf * 0.72 / n_z_in
+    local dphi = (phi_hi - phi_lo) / n_phi
+    local nrm = math_sqrt(1.0 + k*k)
+
+    for ip = 0, n_phi do
+        local zj = z + (math.random() - 0.5) * 0.55 * dz
+        local ph = phi_lo + (ip + phase + (math.random() - 0.5) * 0.52) * dphi
+        if ph >= phi_lo and ph <= phi_hi and zj > 0.25 and zj < Hf then
+            local rj = k * zj
+            local X, Y = rj * math_cos(ph), rj * math_sin(ph)
+            local u, v = proj(X, Y, zj)
+            if inside_top_ellipse(u, v, 0.994) then
+                -- Normal interior apunta hacia el eje
+                local nx, ny, nz = -math_cos(ph)/nrm, -math_sin(ph)/nrm, k/nrm
+                local ndotl = nx*Lx + ny*Ly + nz*Lz
+                local diff = clamp((ndotl + 0.35) / 1.35, 0.0, 1.0)
+                -- Auto-sombra del labio derecho y profundidad de cavidad
+                local side_shadow = smoothstep(-0.35, 0.92, math_cos(ph))
+                local depth_t = clamp((fc_cy + fc_ry - v) / (2.0 * fc_ry), 0.0, 1.0)
+                local rim_ao = smoothstep(0.68, 1.0, zj / Hf) * 0.16
+                local tone = 0.06
+                           + 0.48 * (1.0 - diff)
+                           + 0.40 * side_shadow * (0.42 + 0.58 * depth_t)
+                           + 0.24 * (depth_t ^ 1.25)
+                           + rim_ao
+                -- Limpiar levemente el extremo superior izquierdo iluminado
+                if math_cos(ph) < -0.28 and depth_t < 0.46 then
+                    tone = tone * 0.58
+                end
+                emit_stipple(u, v, clamp(tone, 0.03, 0.96), false, 0.0)
+            end
+        end
+    end
+end
+
+-- Segundo pase fino de polvo en la sombra interna derecha (transicion sedosa)
+for iz = 1, 60 do
+    local z = Hf * (0.40 + 0.60 * (iz / 60))
+    local phi_lo, phi_hi = 0.00, 1.92
+    local dphi = (phi_hi - phi_lo) / 44
+    local dz = Hf * 0.60 / 60
+    local phase = (iz % 2) * 0.5
+    for ip = 0, 44 do
+        local zj = z + (math.random() - 0.5) * 0.60 * dz
+        local ph = phi_lo + (ip + phase + (math.random() - 0.5) * 0.55) * dphi
+        local rj = k * zj
+        local u, v = proj(rj * math_cos(ph), rj * math_sin(ph), zj)
+        if inside_top_ellipse(u, v, 0.992) then
+            local side = smoothstep(1.85, 0.14, ph)
+            local depth_t = clamp((fc_cy + fc_ry - v) / (2.0 * fc_ry), 0.0, 1.0)
+            local t2 = 0.64 * (side ^ 1.20) * (0.48 + 0.52 * depth_t)
+            emit_stipple(u, v, t2, false, 0.0)
+        end
+    end
+end
+
+-- =============================================================================
+-- 2. PARED EXTERIOR FRONTAL DEL CONO FUTURO
+--    Flanco izquierdo sombreado, lomo derecho-frontal luminoso especular,
+--    realce sutil rasante en el contorno derecho para redondez cilindrica.
+-- =============================================================================
+local n_z_fo = 76
+for iz = 1, n_z_fo do
+    local z = Hf * (0.04 + 0.96 * (iz / n_z_fo))
+    local r = k * z
+    local phi_lo = -math_pi + phi_sil + 0.008
+    local phi_hi = -phi_sil - 0.008
+    local arc_len = r * (phi_hi - phi_lo)
+    local n_phi = math_max(10, math_floor(arc_len / 0.092))
+    local phase = (iz % 2) * 0.5
+    local dz = Hf * 0.96 / n_z_fo
+    local dphi = (phi_hi - phi_lo) / n_phi
+    local nrm = math_sqrt(1.0 + k*k)
+
+    for ip = 0, n_phi do
+        local zj = z + (math.random() - 0.5) * 0.54 * dz
+        local ph = phi_lo + (ip + phase + (math.random() - 0.5) * 0.50) * dphi
+        if ph >= phi_lo and ph <= phi_hi and zj > 0.16 and zj < Hf - 0.015 then
+            local rj = k * zj
+            local u, v = proj(rj * math_cos(ph), rj * math_sin(ph), zj)
+            local nx, ny, nz = math_cos(ph)/nrm, math_sin(ph)/nrm, -k/nrm
+            local ndotl = nx*Lx + ny*Ly + nz*Lz
+            local ndotw = nx*Wx + ny*Wy + nz*Wz
+            -- Sombra difusa base
+            local diff = clamp((ndotl + 0.45) / 1.15, 0.0, 1.0)
+            -- Brillo especular sobre el lomo frontal-derecho (alrededor de phi = -47 deg)
+            local spec = math.exp(-((ph + 0.82) / 0.42)^2)
+            -- Sombra rasante en ambas generatrices para volumen 3D inmediato
+            local fres = (1.0 - clamp(ndotw, 0.0, 1.0)) ^ 1.95
+            -- Acentuar sutilmente la terminacion inferior y bajo el labio superior
+            local apex_ao = (1.0 - smoothstep(0.0, 0.95, zj)) * 0.14
+            local lip_ao = smoothstep(Hf - 0.30, Hf, zj) * 0.10
+            -- Detectar region opticamente detras de la lamina frontal de Sigma_t
+            local v_int_front = vs - bs * math_sqrt(math_max(0.0, 1.0 - ((u - OX)/rs)^2))
+            local under_glass = (zj < Zs) and (v >= sig_y0) and (math_abs(u - OX) <= rs or v <= vs)
+
+            local tone = 0.05
+                       + 0.74 * ((1.0 - diff) ^ 1.12)
+                       + 0.34 * fres
+                       + apex_ao
+                       + lip_ao
+                       - 0.30 * spec
+            -- Despeje suave del lomo especular (conservando redondez de medio tono)
+            if ph > -1.08 and ph < -0.58 then
+                tone = tone * 0.70
+            end
+            if under_glass then
+                tone = tone * 0.78
+            end
+            emit_stipple(u, v, clamp(tone, 0.025, 0.95), under_glass, 0.0)
+        end
+    end
+end
+
+-- Segundo pase fino en el flanco izquierdo y generatriz derecha del cono futuro
+for iz = 1, 70 do
+    local z = Hf * (0.08 + 0.92 * (iz / 70))
+    local r = k * z
+    local dz = Hf * 0.92 / 70
+    local n_l = math_max(6, math_floor(r * 0.95 / 0.10))
+    local phase = (iz % 2) * 0.5
+    -- Flanco izquierdo (sombra principal)
+    for ip = 0, n_l do
+        local zj = z + (math.random() - 0.5) * 0.56 * dz
+        local ph = (-math_pi + phi_sil + 0.01) + (ip + phase + (math.random() - 0.5)*0.55) * (1.28 / n_l)
+        if zj > 0.20 and zj < Hf - 0.02 and ph < -1.55 then
+            local rj = k * zj
+            local u, v = proj(rj * math_cos(ph), rj * math_sin(ph), zj)
+            local flank = smoothstep(-1.55, -math_pi + phi_sil + 0.04, ph)
+            local under_glass = (zj < Zs) and (v >= sig_y0)
+            emit_stipple(u, v, 0.60 * (flank ^ 1.35), under_glass, 0.0)
+        end
+    end
+    -- Pluma rasante en el flanco derecho
+    local n_r = math_max(4, math_floor(r * 0.45 / 0.10))
+    for ip = 0, n_r do
+        local zj = z + (math.random() - 0.5) * 0.55 * dz
+        local ph = (-0.68) + (ip + phase + (math.random() - 0.5)*0.50) * ((0.68 - phi_sil - 0.01) / n_r)
+        if zj > 0.24 and zj < Hf - 0.02 and ph > -0.66 and ph < -phi_sil - 0.01 then
+            local rj = k * zj
+            local u, v = proj(rj * math_cos(ph), rj * math_sin(ph), zj)
+            local rim_r = smoothstep(-0.66, -phi_sil - 0.01, ph)
+            local under_glass = (zj < Zs) and (v >= sig_y0)
+            emit_stipple(u, v, 0.46 * (rim_r ^ 1.65), under_glass, 0.0)
+        end
+    end
+end
+
+-- =============================================================================
+-- 3. PARED EXTERIOR FRONTAL DEL CONO PASADO
+--    Misma direccion de luz 3D consistente (arriba-frente-derecha).
+-- =============================================================================
+local n_z_po = 78
+for iz = 1, n_z_po do
+    local z_mag = Hp * (0.04 + 0.96 * (iz / n_z_po))
+    local z = -z_mag
+    local r = k * z_mag
+    local phi_lo = -math_pi - phi_sil + 0.008
+    local phi_hi = phi_sil - 0.008
+    local arc_len = r * (phi_hi - phi_lo)
+    local n_phi = math_max(10, math_floor(arc_len / 0.092))
+    local phase = (iz % 2) * 0.5
+    local dz = Hp * 0.96 / n_z_po
+    local dphi = (phi_hi - phi_lo) / n_phi
+    local nrm = math_sqrt(1.0 + k*k)
+
+    for ip = 0, n_phi do
+        local zmj = z_mag + (math.random() - 0.5) * 0.54 * dz
+        local ph = phi_lo + (ip + phase + (math.random() - 0.5) * 0.50) * dphi
+        if ph >= phi_lo and ph <= phi_hi and zmj > 0.16 and zmj < Hp - 0.015 then
+            local rj = k * zmj
+            local u, v = proj(rj * math_cos(ph), rj * math_sin(ph), -zmj)
+            -- En el cono pasado la normal exterior apunta ligeramente hacia +Z
+            local nx, ny, nz = math_cos(ph)/nrm, math_sin(ph)/nrm, k/nrm
+            local ndotl = nx*Lx + ny*Ly + nz*Lz
+            local ndotw = nx*Wx + ny*Wy + nz*Wz
+            local diff = clamp((ndotl + 0.25) / 1.25, 0.0, 1.0)
+            local spec = math.exp(-((ph + 0.85) / 0.46)^2)
+            local fres = (1.0 - clamp(ndotw, 0.0, 1.0)) ^ 1.90
+            -- Ligero sombreado hacia la base y bajo el cuello del vertice P
+            local base_ao = smoothstep(Hp - 0.50, Hp, zmj) * 0.17
+            local apex_ao = (1.0 - smoothstep(0.0, 0.90, zmj)) * 0.16
+
+            local tone = 0.06
+                       + 0.74 * ((1.0 - diff) ^ 1.12)
+                       + 0.36 * fres
+                       + base_ao
+                       + apex_ao
+                       - 0.28 * spec
+            if ph > -1.10 and ph < -0.58 then
+                tone = tone * 0.72
+            end
+            emit_stipple(u, v, clamp(tone, 0.025, 0.95), false, 0.0)
+        end
+    end
+end
+
+-- Segundo pase fino de sombra en flancos del cono pasado
+for iz = 1, 72 do
+    local z_mag = Hp * (0.08 + 0.92 * (iz / 72))
+    local r = k * z_mag
+    local dz = Hp * 0.92 / 72
+    local phase = (iz % 2) * 0.5
+    -- Flanco izquierdo
+    local n_l = math_max(6, math_floor(r * 1.15 / 0.10))
+    for ip = 0, n_l do
+        local zmj = z_mag + (math.random() - 0.5) * 0.56 * dz
+        local ph = (-math_pi - phi_sil + 0.01) + (ip + phase + (math.random() - 0.5)*0.55) * (1.62 / n_l)
+        if zmj > 0.20 and zmj < Hp - 0.02 and ph < -1.62 then
+            local rj = k * zmj
+            local u, v = proj(rj * math_cos(ph), rj * math_sin(ph), -zmj)
+            local flank = smoothstep(-1.62, -math_pi - phi_sil + 0.05, ph)
+            emit_stipple(u, v, 0.64 * (flank ^ 1.30), false, 0.0)
+        end
+    end
+    -- Pluma rasante en el borde derecho
+    local n_r = math_max(4, math_floor(r * 0.55 / 0.10))
+    for ip = 0, n_r do
+        local zmj = z_mag + (math.random() - 0.5) * 0.55 * dz
+        local ph = (-0.66) + (ip + phase + (math.random() - 0.5)*0.50) * ((0.66 + phi_sil - 0.01) / n_r)
+        if zmj > 0.22 and zmj < Hp - 0.02 and ph > -0.64 and ph < phi_sil - 0.01 then
+            local rj = k * zmj
+            local u, v = proj(rj * math_cos(ph), rj * math_sin(ph), -zmj)
+            local rim_r = smoothstep(-0.64, phi_sil - 0.01, ph)
+            emit_stipple(u, v, 0.48 * (rim_r ^ 1.60), false, 0.0)
+        end
+    end
+end
+
+-- Imprimir todos los puntos agrupados en lotes de 120 por nivel de radio
+local chunk = 120
+for i = 1, #radii do
+    local b = buckets[i]
+    local r = radii[i]
+    for j = 1, #b, chunk do
+        local last = math_min(j + chunk - 1, #b)
+        local parts = {}
+        for q = j, last do
+            parts[#parts + 1] = b[q] .. string.format(" circle (%.2fpt)", r)
+        end
+        tex.print("\\fill[black] " .. table.concat(parts, " ") .. ";")
+    end
+end
+
+-- Exportar puntos clave de la linea de mundo en dos tramos (oculta vs visible)
+-- para oclusion exacta en el labio frontal de la boca del cono futuro.
+local function wl_to_tikz(arr)
+    local t = {}
+    for i = 1, #arr do
+        t[#t + 1] = string.format("(%.4f,%.4f)", arr[i].u, arr[i].v)
+    end
+    return table.concat(t, " -- ")
+end
+
+local seg_past, seg_fut_in, seg_fut_vis = {}, {}, {}
+local p_punct_u, p_punct_v = 0, 0
+local punct_found = false
+
+for i = 1, #wl_pts do
+    local p = wl_pts[i]
+    if p.s <= 0.0 then
+        seg_past[#seg_past + 1] = p
+    else
+        -- Puncion en Sigma_t (s = Zs/Hf)
+        if not punct_found and p.Z >= Zs then
+            p_punct_u, p_punct_v = p.u, p.v
+            punct_found = true
+        end
+        -- Labio frontal de la elipse superior para u = p.u
+        local dxn = (p.u - OX) / Rf
+        local v_lip = fc_cy - fc_ry * math_sqrt(math_max(0.0, 1.0 - dxn*dxn))
+        if p.v <= v_lip then
+            seg_fut_in[#seg_fut_in + 1] = p
+        else
+            seg_fut_vis[#seg_fut_vis + 1] = p
+        end
+    end
+end
+-- Asegurar continuidad exacta en el vertice P y en el cruce del labio
+seg_past[#seg_past + 1] = { u = OX, v = OY }
+table.insert(seg_fut_in, 1, { u = OX, v = OY })
+if #seg_fut_in > 0 and #seg_fut_vis > 0 then
+    table.insert(seg_fut_vis, 1, seg_fut_in[#seg_fut_in])
+end
+
+_G.TATTO_WL_PAST = wl_to_tikz(seg_past)
+_G.TATTO_WL_FUT_IN = wl_to_tikz(seg_fut_in)
+_G.TATTO_WL_FUT_VIS = wl_to_tikz(seg_fut_vis)
+_G.TATTO_PUNCT = string.format("(%.4f,%.4f)", p_punct_u, p_punct_v)
+
+-- Puntos exactos de tangencia para las generatrices
+local f_uR, f_vR = proj(Rf * math_cos(-phi_sil), Rf * math_sin(-phi_sil), Hf)
+local f_uL, f_vL = proj(Rf * math_cos(-math_pi + phi_sil), Rf * math_sin(-math_pi + phi_sil), Hf)
+local p_uR, p_vR = proj(Rp * math_cos(phi_sil), Rp * math_sin(phi_sil), -Hp)
+local p_uL, p_vL = proj(Rp * math_cos(-math_pi - phi_sil), Rp * math_sin(-math_pi - phi_sil), -Hp)
+
+-- Interseccion exacta de los bordes de Sigma_t con las generatrices del cono futuro
+local function cone_x_at_v(v)
+    local z_approx = (v - OY) / cosA
+    -- Escalar exactamente desde (OX, OY) hasta la generatriz derecha
+    local t = (v - OY) / (f_vR - OY)
+    local dx = t * (f_uR - OX)
+    return OX - dx, OX + dx
+end
+local cL_back, cR_back = cone_x_at_v(sig_y1)
+local cL_mid,  cR_mid  = cone_x_at_v(vs)
+
+-- Coordenadas de la malla de Sigma_t
+local sig_mid_y = vs
+local sig_mid_xL = sig_x0L + (sig_mid_y - sig_y0) / sig_slope
+local sig_mid_xR = sig_x0R + (sig_mid_y - sig_y0) / sig_slope
+
+local grid_cmds = {}
+-- Helper exacto: un punto (x, y) queda oculto tras el cono o dentro de la elipse de corte
+local function is_blocked_on_sigma(xx, yy)
+    -- Interior de la elipse de corte Sigma_t intersect cone
+    local ex = (xx - OX) / rs
+    local ey = (yy - vs) / bs
+    if (ex*ex + ey*ey) < 0.992 then return true end
+    -- Region detras del cono superior (v >= vs)
+    if yy >= vs then
+        local cl, cr = cone_x_at_v(yy)
+        if xx > cl and xx < cr then return true end
+    end
+    return false
+end
+
+-- Subdividir cualquier segmento sobre Sigma_t con alta precision (recorte exacto)
+local function emit_sigma_segment(x1, y1, x2, y2, style_front, style_back)
+    local N = 160
+    local in_run = false
+    local run_x0, run_y0, run_front = 0, 0, false
+    local last_x, last_y = 0, 0
+    for s = 0, N do
+        local t = s / N
+        local xx = x1 + (x2 - x1) * t
+        local yy = y1 + (y2 - y1) * t
+        local blocked = is_blocked_on_sigma(xx, yy)
+        local is_f = (yy < vs)
+        if not blocked then
+            if not in_run then
+                in_run = true
+                run_x0, run_y0, run_front = xx, yy, is_f
+            elseif is_f ~= run_front then
+                local st = run_front and style_front or style_back
+                grid_cmds[#grid_cmds + 1] = string.format("\\draw[%s] (%.3f,%.3f) -- (%.3f,%.3f);",
+                    st, run_x0, run_y0, xx, yy)
+                run_x0, run_y0, run_front = xx, yy, is_f
+            end
+            last_x, last_y = xx, yy
+        elseif in_run then
+            local st = run_front and style_front or style_back
+            grid_cmds[#grid_cmds + 1] = string.format("\\draw[%s] (%.3f,%.3f) -- (%.3f,%.3f);",
+                st, run_x0, run_y0, last_x, last_y)
+            in_run = false
+        end
+    end
+    if in_run then
+        local st = run_front and style_front or style_back
+        grid_cmds[#grid_cmds + 1] = string.format("\\draw[%s] (%.3f,%.3f) -- (%.3f,%.3f);",
+            st, run_x0, run_y0, last_x, last_y)
+    end
+end
+
+-- 2 lineas horizontales internas limpiamente espaciadas (despejan E, B, k y la elipse)
+for _, gy in ipairs({8.26, 9.18}) do
+    local xL = sig_x0L + (gy - sig_y0) / sig_slope
+    local xR = sig_x0R + (gy - sig_y0) / sig_slope
+    emit_sigma_segment(xL, gy, xR, gy, "sigma_grid_front", "sigma_grid")
+end
+
+-- 5 lineas inclinadas uniformes paralelas a x^2 (recorte exacto contra cono y elipse)
+for _, bx in ipairs({7.98, 9.77, 11.55, 13.33, 15.12}) do
+    emit_sigma_segment(bx, sig_y0, bx + sig_dx_skew, sig_y1, "sigma_grid_front", "sigma_grid")
+end
+
+-- Helper seguro para evitar U+000A en LuaTeX
+_G.tatto_print_lines = function(s)
+    for line in (s .. "\n"):gmatch("([^\n]*)\n") do
+        if line ~= "" then tex.print(line) end
+    end
+end
+
+-- Borde trasero de Sigma_t recortado tras el cono superior
+_G.TATTO_SIG_BACK = string.format(
+    "\\draw[sigma_border] (%.3f,%.3f) -- (%.3f,%.3f); \\draw[sigma_border] (%.3f,%.3f) -- (%.3f,%.3f);",
+    sig_x1L, sig_y1, cL_back, sig_y1, cR_back, sig_y1, sig_x1R, sig_y1)
+_G.TATTO_SIG_BACK_HID = string.format(
+    "\\draw[cone_hidden_fine] (%.3f,%.3f) -- (%.3f,%.3f);", cL_back, sig_y1, cR_back, sig_y1)
+_G.TATTO_SIG_GRID = table.concat(grid_cmds, "\n")
+
+-- Guardar coordenadas exactas de generatrices y bordes para TikZ
+_G.TATTO_GEN = string.format(
+    "\\coordinate (P) at (%.4f,%.4f);\n" ..
+    "\\coordinate (FU_L) at (%.4f,%.4f); \\coordinate (FU_R) at (%.4f,%.4f);\n" ..
+    "\\coordinate (PA_L) at (%.4f,%.4f); \\coordinate (PA_R) at (%.4f,%.4f);\n" ..
+    "\\coordinate (S0L) at (%.4f,%.4f); \\coordinate (S0R) at (%.4f,%.4f);\n" ..
+    "\\coordinate (S1L) at (%.4f,%.4f); \\coordinate (S1R) at (%.4f,%.4f);\n" ..
+    "\\coordinate (X2A) at (%.4f,%.4f); \\coordinate (X2B) at (%.4f,%.4f);\n" ..
+    "\\def\\FCcy{%.4f} \\def\\FCry{%.4f} \\def\\FCrf{%.4f}\n" ..
+    "\\def\\PAcy{%.4f} \\def\\PAry{%.4f} \\def\\PArp{%.4f}\n" ..
+    "\\def\\SCcy{%.4f} \\def\\SCry{%.4f} \\def\\SCrs{%.4f}\n" ..
+    "\\def\\AngSil{%.4f} \\def\\AngSilEnd{%.4f}\n" ..
+    "\\def\\AngPSil{%.4f} \\def\\AngPSilEnd{%.4f}\n",
+    OX, OY, f_uL, f_vL, f_uR, f_vR, p_uL, p_vL, p_uR, p_vR,
+    sig_x0L, sig_y0, sig_x0R, sig_y0, sig_x1L, sig_y1, sig_x1R, sig_y1,
+    x2_x0, x2_y0, x2_x1, x2_y1,
+    fc_cy, fc_ry, Rf,
+    OY - Hp*cosA, Rp*sinA, Rp,
+    vs, bs, rs,
+    -phi_sil * 180 / math_pi, (-math_pi + phi_sil) * 180 / math_pi,
+    phi_sil * 180 / math_pi, (180.0 - phi_sil * 180 / math_pi)
+)
+\end{luacode*}
+
+% Estilos monocromaticos puros (negro sobre fondo transparente)
+\tikzset{
+    cone_edge/.style={draw=black, line width=1.32pt, line cap=round},
+    cone_rim_front/.style={draw=black, line width=1.50pt, line cap=round},
+    cone_rim_back/.style={draw=black, line width=0.96pt, line cap=round},
+    cone_hidden/.style={draw=black, line width=0.62pt, dash pattern=on 3.2pt off 2.1pt, line cap=round},
+    cone_hidden_fine/.style={draw=black, line width=0.38pt, dash pattern=on 2.0pt off 2.5pt, line cap=round},
+    sigma_border/.style={draw=black, line width=0.95pt, line cap=round, line join=round},
+    sigma_grid/.style={draw=black, line width=0.34pt, line cap=round},
+    sigma_grid_front/.style={draw=black, line width=0.30pt, dash pattern=on 2.6pt off 1.5pt, line cap=round},
+    axis_vis/.style={draw=black, line width=0.72pt, line cap=round, -{Latex[length=2.7mm, width=1.65mm]}},
+    axis_plain/.style={draw=black, line width=0.72pt, line cap=round},
+    axis_hid/.style={draw=black, line width=0.50pt, dash pattern=on 2.8pt off 2.0pt, line cap=round},
+    wl_hid/.style={draw=black, line width=1.42pt, dash pattern=on 5.2pt off 2.2pt, line cap=round},
+    wl_vis/.style={draw=black, line width=2.05pt, line cap=round},
+    vec_E/.style={draw=black, line width=1.55pt, line cap=round, -{Latex[length=2.8mm, width=1.8mm]}},
+    vec_B/.style={draw=black, line width=1.38pt, dash pattern=on 3.8pt off 1.8pt, line cap=round, -{Latex[length=2.6mm, width=1.7mm]}},
+    vec_k/.style={draw=black, line width=1.38pt, line cap=round, -{Latex[length=2.6mm, width=1.7mm]}},
+    ortho_mark/.style={draw=black, line width=0.48pt, line cap=round, line join=round}
+}
+
+% Inyectar coordenadas exactas calculadas por Lua (linea por linea, 0 warnings)
+\directlua{_G.tatto_print_lines(_G.TATTO_GEN)}
+
+% =============================================================================
+% A. EJES DE MINKOWSKI (OCLUSION REAL, CERO LETRAS)
+% =============================================================================
+% Eje x^0 vertical
+\draw[axis_plain] (10.80, 2.35) -- (10.80, 3.145);
+\draw[axis_hid]   (10.80, 3.145) -- (10.80, 10.045);
+\draw[axis_vis]   (10.80, 10.045) -- (10.80, 12.68);
+
+% Eje x^1 horizontal (cruzando el eje x^0 en (10.80, 5.30), dentro del pasado)
+\draw[axis_plain] (6.20, 5.30) -- (9.10, 5.30);
+\draw[axis_hid]   (9.10, 5.30) -- (12.50, 5.30);
+\draw[axis_vis]   (12.50, 5.30) -- (15.80, 5.30);
+
+% Eje x^2 en profundidad (exactamente paralelo a los lados inclinados de Sigma_t)
+\draw[axis_vis] (X2A) -- (X2B);
+\fill[black] (10.80, 5.30) circle (1.25pt);
+
+% =============================================================================
+% B. PLANO ESPACIAL SIGMA_T (TRANSPARENTE, 0% GRIS, RECORTE EXACTO)
+% =============================================================================
+\directlua{_G.tatto_print_lines(_G.TATTO_SIG_BACK)}
+\directlua{_G.tatto_print_lines(_G.TATTO_SIG_BACK_HID)}
+\draw[sigma_border] (S0L) -- (S1L);
+\draw[sigma_border] (S0R) -- (S1R);
+\directlua{_G.tatto_print_lines(_G.TATTO_SIG_GRID)}
+
+% =============================================================================
+% C. CONTORNOS Y ELIPSES DEL CONO DE LUZ (CON TANGENCIA EXACTA)
+% =============================================================================
+% Generatrices exteriores exactas
+\draw[cone_edge] (P) -- (FU_L);
+\draw[cone_edge] (P) -- (FU_R);
+\draw[cone_edge] (P) -- (PA_L);
+\draw[cone_edge] (P) -- (PA_R);
+
+% Boca superior del cono futuro (arco frontal grueso, arco trasero fino)
+\draw[cone_rim_front] (FU_R) arc[start angle=\AngSil, end angle=\AngSilEnd, x radius=\FCrf, y radius=\FCry];
+\draw[cone_rim_back]  (FU_R) arc[start angle=\AngSil, end angle={\AngSilEnd + 360}, x radius=\FCrf, y radius=\FCry];
+
+% Base inferior del cono pasado (arco frontal grueso, arco trasero discontinuo fino)
+\draw[cone_rim_front] (PA_R) arc[start angle=\AngPSil, end angle={\AngPSilEnd - 360}, x radius=\PArp, y radius=\PAry];
+\draw[cone_hidden]    (PA_R) arc[start angle=\AngPSil, end angle=\AngPSilEnd, x radius=\PArp, y radius=\PAry];
+
+% Elipse de interseccion del cono futuro con Sigma_t
+\draw[draw=black, line width=0.76pt, line cap=round]
+    (10.80 - \SCrs, \SCcy) arc[start angle=180, end angle=360, x radius=\SCrs, y radius=\SCry];
+\draw[cone_hidden_fine]
+    (10.80 - \SCrs, \SCcy) arc[start angle=180, end angle=0, x radius=\SCrs, y radius=\SCry];
+
+% Borde frontal de Sigma_t (cruza por delante del cuello inferior del cono futuro)
+\draw[sigma_border] (S0L) -- (S0R);
+
+% =============================================================================
+% D. LINEA DE MUNDO TIMELIKE + VERTICE P (OCLUSION REAL Y FLECHA TANGENTE)
+% =============================================================================
+\draw[wl_hid] \directlua{tex.print(_G.TATTO_WL_PAST)};
+\draw[wl_hid] \directlua{tex.print(_G.TATTO_WL_FUT_IN)};
+\draw[wl_vis,
+      postaction={decorate,
+          decoration={markings,
+              mark=at position 0.72 with {\arrow{Latex[length=3.3mm, width=2.15mm]}}
+          }
+      }] \directlua{tex.print(_G.TATTO_WL_FUT_VIS)};
+
+% Punto de puncion en Sigma_t y vertice P
+\fill[black] \directlua{tex.print(_G.TATTO_PUNCT)} circle (1.75pt);
+\fill[black] (P) circle (2.65pt);
+
+% =============================================================================
+% E. TRIADA ELECTROMAGNETICA DEXTROGIRA LOCAL EN SIGMA_T (CERO LETRAS)
+%    E x B || k, con B exactamente paralela a la profundidad de Sigma_t
+% =============================================================================
+\coordinate (T0) at (15.50, 9.00);
+\coordinate (vE) at (0.00, 1.24);
+\coordinate (vB) at (-0.70, -0.546);
+\coordinate (vk) at (1.06, -0.30);
+
+% Marcadores de ortogonalidad proyectados (3 paralelogramos de angulo recto)
+\draw[ortho_mark] ($(T0)+0.22*(vE)$) -- ($(T0)+0.22*(vE)+0.22*(vk)$) -- ($(T0)+0.22*(vk)$);
+\draw[ortho_mark] ($(T0)+0.22*(vE)$) -- ($(T0)+0.22*(vE)+0.22*(vB)$) -- ($(T0)+0.22*(vB)$);
+\draw[ortho_mark] ($(T0)+0.22*(vB)$) -- ($(T0)+0.22*(vB)+0.22*(vk)$) -- ($(T0)+0.22*(vk)$);
+
+\draw[vec_E] (T0) -- ++(vE);
+\draw[vec_B] (T0) -- ++(vB);
+\draw[vec_k] (T0) -- ++(vk);
+\fill[black] (T0) circle (1.65pt);
+
+% Lienzo fisico fijo identico 1:1 en los 3 archivos standalone
+\pgfresetboundingbox
+\path[use as bounding box] (0,0) rectangle (22,16);
+\end{tikzpicture}
+\end{document}

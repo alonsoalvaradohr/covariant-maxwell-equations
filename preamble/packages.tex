@@ -1,0 +1,86 @@
+% =============================================================================
+% TATTO-06 — PREÁMBULO MODULAR: PAQUETES
+% Dominio: Electrodinámica Relativista, Cálculo Tensorial y Formas Exteriores
+% Motor: LuaLaTeX (TeX Live 2025/2026)
+% =============================================================================
+
+% --- Idioma Regional (cargado de forma segura si no existe previamente) ---
+\makeatletter
+\@ifpackageloaded{babel}{}{%
+    \usepackage[spanish,es-tabla,es-nodecimaldot]{babel}%
+}
+\makeatother
+
+% --- Fundamentos Matemáticos y Entornos de Teoremas ---
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{bm}
+
+% --- Microtipografía y Control de Maquetación ---
+\usepackage{microtype}
+\usepackage{pdflscape}
+\usepackage{graphicx}
+\usepackage{float}
+
+% --- Unidades SI ---
+\usepackage{siunitx}
+\sisetup{
+    detect-all,
+    per-mode = symbol,
+    tight-spacing = true,
+    output-decimal-marker = {.}
+}
+
+% --- Tablas Editoriales ---
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{multirow}
+
+% --- Gestión Monocromática de Color ---
+\usepackage{xcolor}
+
+% --- Motor Gráfico PGF / TikZ (Compatible con babel español) ---
+\usepackage{tikz}
+\usetikzlibrary{
+    babel,
+    calc,
+    arrows.meta,
+    positioning,
+    patterns,
+    backgrounds,
+    intersections,
+    decorations.pathmorphing,
+    decorations.markings,
+    fit,
+    shapes.geometric
+}
+
+% --- Visualización PGFPlots ---
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+% --- Cajas Editoriales para Teoremas y Definiciones (Solo en documentos libro) ---
+\makeatletter
+\@ifclassloaded{standalone}{}{%
+    \usepackage{standalone}%
+    \usepackage{embedfile}%
+    \usepackage[most]{tcolorbox}%
+    \tcbuselibrary{breakable,theorems}%
+    \usepackage{hyperref}%
+    \hypersetup{
+        colorlinks = true,
+        linkcolor = black,
+        citecolor = black,
+        urlcolor = black,
+        plainpages = false,
+        pdftitle = {TATTO-06: Ecuaciones Covariantes de Maxwell},
+        pdfauthor = {Proyecto Tatto (2026 Multi-Agent Standard)},
+        pdfsubject = {Reduccion en Dos Ecuaciones Tensoriales y Representacion Grafica Universal},
+        pdfkeywords = {Maxwell, Covariante, Tensor de Faraday, Dual de Hodge, Minkowski, Formas Diferenciales, Lorentz}
+    }%
+    \usepackage{cleveref}%
+}
+\makeatother

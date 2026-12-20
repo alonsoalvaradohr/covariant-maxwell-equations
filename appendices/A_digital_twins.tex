@@ -1,0 +1,60 @@
+% =============================================================================
+% TATTO-06 — APÉNDICE A: GEMELOS DIGITALES Y ARTEFACTOS EMBEBIDOS ISO 32000-1
+% Estándar: CTAN embedfile / Reproducibilidad Científica Total
+% =============================================================================
+
+\chapter{Gemelos Digitales y Modelos Computacionales Embebidos}
+\label{ch:appendices_digital_twins}
+
+\section{Incrustación Física de Artefactos de Verificación}
+En estricto cumplimiento de la reproducibilidad científica y del estándar ISO~32000-1 del proyecto, el presente documento PDF contiene incrustados en su árbol binario de objetos los scripts primarios ejecutables y los archivos JSON reales de resultados utilizados en el Capítulo~\ref{ch:numerical_validation}:
+
+\begin{enumerate}
+    \item \textbf{Verificador tensorial, de calibre, Lorentz y FDTD en Python:}\\
+    \texttt{verify\_\allowbreak covariant\_\allowbreak maxwell.py}
+    \item \textbf{Verificador cruzado autónomo en MATLAB R2026b núcleo:}\\
+    \texttt{verify\_\allowbreak covariant\_\allowbreak maxwell.m}
+    \item \textbf{Métricas reales exportadas por Python:} \texttt{results\_\allowbreak metrics.json}
+    \item \textbf{Métricas y concordancia cruzada exportadas por MATLAB:}\\
+    \texttt{results\_\allowbreak metrics\_\allowbreak matlab.json}
+\end{enumerate}
+
+% --- Embebido binario ISO 32000-1 (\string_ preserva el guion bajo ASCII real) ---
+\embedfile[
+    desc={Script Python TATTO-06: Verificacion Jet2 tensorial, formas exteriores, boosts Lorentz y FDTD Yee 1D},
+    filespec={verify\string_covariant\string_maxwell.py}
+]{simulations/python/verify_covariant_maxwell.py}
+
+\embedfile[
+    desc={Script MATLAB R2026b TATTO-06: Verificacion cruzada independiente y comparacion contra Python},
+    filespec={verify\string_covariant\string_maxwell.m}
+]{simulations/matlab/verify_covariant_maxwell.m}
+
+\embedfile[
+    desc={Resultados JSON reales de Python (Pruebas 1-4, residuos de maquina y metricas FDTD)},
+    filespec={results\string_metrics.json}
+]{simulations/python/results_metrics.json}
+
+\embedfile[
+    desc={Resultados JSON reales de MATLAB y concordancia cruzada Python vs MATLAB},
+    filespec={results\string_metrics\string_matlab.json}
+]{simulations/matlab/results_metrics_matlab.json}
+
+\section{Instrucciones Reproducibles de Extracción y Compilación}
+Los artefactos pueden extraerse desde cualquier visor PDF compatible con ISO~32000-1 o mediante la utilidad \texttt{pdfdetach}:
+{\small
+\begin{verbatim}
+pdfdetach -list main.pdf
+pdfdetach -saveall -o ./extraidos main.pdf
+\end{verbatim}
+}
+Una vez extraídos en la estructura del repositorio, los cálculos y figuras se reproducen con:
+{\small
+\begin{verbatim}
+python -W error simulations/python/verify_covariant_maxwell.py
+matlab -batch "addpath('simulations/matlab'); verify_covariant_maxwell"
+lualatex -output-directory=figures/tikz figures/tikz/master_covariant_maxwell.tex
+lualatex main.tex
+lualatex main.tex
+\end{verbatim}
+}
