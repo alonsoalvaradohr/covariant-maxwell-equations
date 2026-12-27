@@ -3,9 +3,7 @@
 # Covariant Maxwell Equations
 ### Formulación tensorial y geometría unificada del electromagnetismo
 
-[![LaTeX](https://img.shields.io/badge/LaTeX-TikZ-479A5F?style=for-the-badge&logo=latex)](figures/tikz/master_covariant_maxwell.tex)
-[![Dossier](https://img.shields.io/badge/Dossier-22_paginas-005596?style=for-the-badge)](main.pdf)
-[![Estado](https://img.shields.io/badge/Estado-Auditoria_pendiente-64748B?style=for-the-badge)](PLAN.md)
+![LaTeX: TikZ; Dossier: 22 páginas; Estado: Auditoría pendiente](docs/visual/project-badges.svg)
 
 [Atlas de ingeniería](https://github.com/alonsoalvaradohr/engineering-visual-atlas) · [Objetivo](GOAL.md) · [Plan](PLAN.md) · [Dossier completo](main.pdf)
 
