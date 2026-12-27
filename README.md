@@ -1,10 +1,14 @@
-# Proyecto 06: Ecuaciones Covariantes de Maxwell (Dos Ecuaciones Tensoriales)
+# Covariant Maxwell Equations
 
-**Dominio:** Física Matemática / Electrodinámica Clásica y Relativista  
-**Estado:** REMEDIADO TRAS AUDITORÍA R1 / LISTO PARA RE-AUDITORÍA RONDA 2 Y HITL  
-**Gobernanza Raíz:** [../README.md](../README.md) | [../GOAL.md](../GOAL.md) | [../AGENTS.md](../AGENTS.md) | [../PLAN.md](../PLAN.md)
+**Electrodinámica clásica y relativista · formulación tensorial**
 
----
+**Estado:** Dossier publicado; segunda ronda de auditoría y aprobación humana pendientes. · `TATTO-06`
+
+[Atlas de ingeniería visual](https://github.com/alonsoalvaradohr/engineering-visual-atlas) · [Objetivo](GOAL.md) · [Plan](PLAN.md)
+
+![Verificación de las ecuaciones covariantes de Maxwell](figures/validation_covariant_maxwell.png)
+
+[Dossier PDF](main.pdf) · [Lámina vectorial](figures/tikz/master_covariant_maxwell.pdf) · [Fuente del dossier](main.tex)
 
 ## 1. Alcance y Ecuaciones Objetivo
 
@@ -42,9 +46,13 @@ Se documenta explícitamente la corrección del índice libre contravariante $J^
 ## 3. Reproducción Rápida
 
 ```powershell
-C:\Python314\python.exe -W error simulations\python\verify_covariant_maxwell.py
+python -W error simulations/python/verify_covariant_maxwell.py
 matlab -batch "addpath('simulations/matlab'); verify_covariant_maxwell"
 lualatex -output-directory=figures/tikz figures/tikz/master_covariant_maxwell.tex
 lualatex main.tex; lualatex main.tex
 pdfdetach -list main.pdf
 ```
+
+---
+
+**Licencia:** [licencia publicada del Atlas (CERN-OHL-S-2.0)](https://github.com/alonsoalvaradohr/engineering-visual-atlas/blob/main/LICENSE). Este repositorio independiente no incorpora actualmente un archivo `LICENSE` propio; el enlace no amplía por sí mismo los permisos de reutilización.
